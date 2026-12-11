@@ -31,29 +31,68 @@ a{color:var(--red)}
 </head>
 <body class="locked">
 <style>
-.gate{position:fixed;inset:0;z-index:50;background:var(--band);color:#fff;display:grid;place-items:center;padding:24px}
+.gate{position:fixed;inset:0;z-index:50;overflow:hidden;color:#fff;display:grid;place-items:center;padding:24px 18px 30vh;
+ background:radial-gradient(120% 70% at 50% 0%,#e8424b 0%,#d01f2a 38%,#7d1219 100%)}
 body:not(.locked) .gate{display:none}
 body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:none}
-.gate form{width:min(360px,100%);display:grid;gap:12px;text-align:center}
-.gate h1{font-size:clamp(34px,8vw,48px)}
-.gate input{font:20px Heebo,sans-serif;min-height:52px;padding:10px 14px;border:0;border-radius:12px;width:100%;direction:ltr;text-align:center;color:#17191d;background:#fff}
-.gate button{min-height:52px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font:700 18px Heebo,sans-serif;cursor:pointer}
-.gate button:disabled{opacity:.6}
-.gate .err{min-height:1.5em;font-size:15px}
-.gate .wait{font-size:15px;opacity:.85}
+.gate .sky{position:absolute;inset:0;pointer-events:none}
+.gate .mts{position:absolute;left:0;right:0;bottom:0;width:100%;height:42vh;min-height:230px}
+.gate .flake{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+.gcard{position:relative;width:min(420px,100%);display:grid;gap:14px;text-align:center;padding:30px 24px 24px;border-radius:24px;
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 60px rgba(60,0,8,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gcard .dates{font-size:14px;letter-spacing:.04em;opacity:.9}
+.gcard h1{font-size:clamp(36px,9vw,50px);line-height:1}
+.gstops{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;flex-wrap:wrap}
+.gstops i{width:18px;height:2px;background:rgba(255,255,255,.6);border-radius:2px}
+.gcount{justify-self:center;display:inline-flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:999px;background:#fff;color:#b3141e;font-weight:700}
+.gcount b{font-family:"Secular One",sans-serif;font-size:26px;font-weight:400;line-height:1}
+.gpw{position:relative}
+.gate input{font:20px Heebo,sans-serif;min-height:54px;padding:10px 52px;border:0;border-radius:14px;width:100%;direction:ltr;text-align:center;color:#17191d;background:#fff;box-shadow:inset 0 0 0 2px transparent}
+.gate input:focus-visible{outline:3px solid #ffd2d4;outline-offset:2px}
+.geye{position:absolute;top:50%;left:6px;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#7d1219;cursor:pointer;display:grid;place-items:center}
+.gbtn{min-height:54px;border:0;border-radius:14px;background:#17191d;color:#fff;font:700 18px Heebo,sans-serif;cursor:pointer;transition:transform .15s}
+.gbtn:hover{transform:translateY(-1px)}
+.gbtn:disabled{opacity:.6;transform:none}
+.gate .err{font-size:15px;font-weight:600;color:#fff;background:rgba(0,0,0,.25);border-radius:10px;padding:8px}
+.gate .err:empty{display:none}
+.gate .note{font-size:13px;opacity:.85;margin:0}
+.gate .wait{font-size:15px;opacity:.9;margin:0}
+@media (prefers-reduced-motion:reduce){.gate .flake{display:none}}
 </style>
 <div class="gate" id="gate">
- <form id="gform" autocomplete="on">
+ <div class="sky" id="gsky" aria-hidden="true"></div>
+ <svg class="mts" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 400 L0 250 L130 150 L230 220 L380 70 L520 210 L640 120 L760 230 L900 90 L1040 200 L1200 120 L1200 400Z" fill="#fff" opacity=".14"/>
+  <path d="M0 400 L0 300 L170 200 L300 270 L460 150 L600 280 L740 190 L880 290 L1030 180 L1200 260 L1200 400Z" fill="#fff" opacity=".28"/>
+  <path d="M380 70 L338 101 L356 96 L372 108 L388 97 L414 103Z M900 90 L862 115 L880 111 L897 122 L913 111 L938 116Z" fill="#fff" opacity=".55"/>
+  <path d="M460 150 L420 180 L440 175 L455 186 L471 176 L492 180Z M1030 180 L996 205 L1015 200 L1030 211 L1050 200 L1083 205Z" fill="#fff" opacity=".95"/>
+  <path d="M0 400 L0 345 Q300 300 600 335 T1200 320 L1200 400Z" fill="#fff"/>
+ </svg>
+ <form class="gcard" id="gform" autocomplete="on">
+  <div class="dates">24.12.2026 – 4.1.2027</div>
   <h1>גרמניה ואוסטריה</h1>
-  <p class="wait" id="gwait">בודק חיבור…</p>
+  <div class="gstops"><span>מינכן</span><i></i><span>שפאו</span><i></i><span>מינכן</span><i></i><span>קלן</span></div>
+  <div class="gcount" id="gcount"></div>
+  <p class="wait" id="gwait">רגע, מתחברים…</p>
   <div id="gfields" style="display:none;gap:12px">
    <input type="text" name="username" autocomplete="username" value="us@trip2026.app" hidden>
-   <input type="password" id="gpass" name="password" autocomplete="current-password" placeholder="סיסמה" aria-label="סיסמה" required>
-   <button type="submit" id="gbtn">כניסה</button>
+   <div class="gpw">
+    <input type="password" id="gpass" name="password" autocomplete="current-password" placeholder="הסיסמה המשותפת" aria-label="סיסמה" required>
+    <button type="button" class="geye" id="geye" aria-label="הצגת הסיסמה" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+   </div>
+   <button type="submit" class="gbtn" id="gbtn">יאללה, נכנסים</button>
    <div class="err" id="gerr" role="alert"></div>
+   <p class="note">התוכנית, ההוצאות, האוטובוסים והתחזית, במקום אחד. נכנסים פעם אחת ונשארים מחוברים בטלפון הזה.</p>
   </div>
  </form>
 </div>
+<script>
+(()=>{const d=new Date(),t=new Date(d.getFullYear(),d.getMonth(),d.getDate()),s=new Date(2026,11,24),e=new Date(2027,0,4),n=Math.round((s-t)/864e5),c=document.getElementById("gcount");
+ c.innerHTML=n>1?"<span>עוד</span><b>"+n+"</b><span>ימים לטיסה</span>":n===1?"<span>מחר טסים!</span>":t<=e?"<span>יום</span><b>"+(Math.round((t-s)/864e5)+1)+"</b><span>מתוך 12</span>":"<span>היה טיול מדהים</span>";
+ const sky=document.getElementById("gsky");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)for(let i=0;i<46;i++){const f=document.createElement("span"),z=2+Math.random()*4;f.className="flake";f.style.cssText="left:"+(Math.random()*100)+"%;width:"+z+"px;height:"+z+"px;opacity:"+(.35+Math.random()*.55)+";--dx:"+(Math.random()*80-40)+"px;animation-duration:"+(7+Math.random()*9)+"s;animation-delay:-"+(Math.random()*16)+"s";sky.appendChild(f)}
+ const eye=document.getElementById("geye"),pw=document.getElementById("gpass");eye.addEventListener("click",()=>{const v=pw.type==="password";pw.type=v?"text":"password";eye.setAttribute("aria-pressed",v);eye.setAttribute("aria-label",v?"הסתרת הסיסמה":"הצגת הסיסמה");pw.focus()})})();
+</script>
 
 <style>
 .hero{background:var(--band);color:#fff}
@@ -416,7 +455,7 @@ function begin(){if(started)return;started=true;fillStatic();document.body.class
 onAuthStateChanged(auth,u=>{
  if(u){let t=setTimeout(begin,3500);
   const un=onSnapshot(doc(db,"meta","hotels"),s=>{if(s.exists())Object.assign(HOT,s.data());if(!s.metadata.fromCache||s.exists()){clearTimeout(t);begin()}},()=>{clearTimeout(t);begin()});
- }else{if(started){location.reload();return}g("gwait").hidden=true;g("gfields").style.display="grid";g("gpass").focus()}
+ }else{if(started){location.reload();return}g("gwait").hidden=true;g("gfields").style.display="grid";if(matchMedia("(pointer:fine)").matches)g("gpass").focus()}
 });
 g("gform").addEventListener("submit",async e=>{e.preventDefault();const b=g("gbtn");b.disabled=true;g("gerr").textContent="";
  try{await signInWithEmailAndPassword(auth,EMAIL,g("gpass").value)}
