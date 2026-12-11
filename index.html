@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>טיול גרמניה אוסטריה</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23d01f2a%22/%3E%3Cpath d=%22M15 78 L42 30 L58 56 L68 42 L88 78Z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#d01f2a">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel companion, practical and warm
+   IDEA a Tyrolean rail-ticket wallet: red-white livery, stamped stops, tabs like ticket stubs
+   PICTURE the route as a line of stations with the Alps under the ski leg; today lit
+   COLOUR Tyrol red band, white ground, charcoal ink; red marks what matters
+   TYPE Secular One display + Heebo text
+   LAYOUT red band with title + route; sticky tab bar; each tab one working view, two columns on wide */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161c);--ink:light-dark(#17191d,#eef1f4);--mute:light-dark(#5b6169,#a3abb5);--line:light-dark(#e3e5e8,#2a323b);--red:light-dark(#d01f2a,#ff5d63);--band:light-dark(#d01f2a,#7d1219);--card:light-dark(#f6f6f4,#182028);--ok:light-dark(#1d7a46,#5fd08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+a{color:var(--red)}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<style>
+.gate{position:fixed;inset:0;z-index:50;background:var(--band);color:#fff;display:grid;place-items:center;padding:24px}
+body:not(.locked) .gate{display:none}
+body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:none}
+.gate form{width:min(360px,100%);display:grid;gap:12px;text-align:center}
+.gate h1{font-size:clamp(34px,8vw,48px)}
+.gate input{font:20px Heebo,sans-serif;min-height:52px;padding:10px 14px;border:0;border-radius:12px;width:100%;direction:ltr;text-align:center;color:#17191d;background:#fff}
+.gate button{min-height:52px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font:700 18px Heebo,sans-serif;cursor:pointer}
+.gate button:disabled{opacity:.6}
+.gate .err{min-height:1.5em;font-size:15px}
+.gate .wait{font-size:15px;opacity:.85}
+</style>
+<div class="gate" id="gate">
+ <form id="gform" autocomplete="on">
+  <h1>גרמניה ואוסטריה</h1>
+  <p class="wait" id="gwait">בודק חיבור…</p>
+  <div id="gfields" style="display:none;gap:12px">
+   <input type="text" name="username" autocomplete="username" value="us@trip2026.app" hidden>
+   <input type="password" id="gpass" name="password" autocomplete="current-password" placeholder="סיסמה" aria-label="סיסמה" required>
+   <button type="submit" id="gbtn">כניסה</button>
+   <div class="err" id="gerr" role="alert"></div>
+  </div>
+ </form>
+</div>
+
+<style>
+.hero{background:var(--band);color:#fff}
+.hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
+.hero h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+.hero p{margin:6px 0 0;opacity:.9}
+.count{white-space:nowrap}
+.count b{font-family:"Secular One",sans-serif;font-size:clamp(40px,7vw,64px);font-weight:400;line-height:1}
+.fig{position:relative;height:170px;margin-top:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <div><h1>גרמניה ואוסטריה</h1><p>24.12.2026 – 4.1.2027 · מינכן, שפאו, קלן</p></div>
+   <div class="count" id="count"></div>
+  </div>
+  <div class="fig"><svg id="route" role="img" aria-label="מסלול: מינכן, שפאו, מינכן, קלן, פרנקפורט"></svg></div>
+ </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.tabs a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500}
+.tabs a[aria-current=page]{background:var(--red);color:#fff}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.vh{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.lead{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:780px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:14px;padding:16px}
+.panel h3{font-size:22px;margin-bottom:10px}
+.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px Heebo,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--red)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.tip{margin-top:14px;padding:12px 14px;border-inline-start:4px solid var(--red);background:var(--card);border-radius:4px;font-size:15px}
+</style>
+<nav class="tabs" aria-label="חלקי המלווה">
+ <a href="#plan" data-v="plan">תוכנית</a>
+ <a href="#ski" data-v="ski">סקי ותחזית</a>
+ <a href="#money" data-v="money">הוצאות</a>
+ <a href="#bus" data-v="bus">אוטובוסים</a>
+ <a href="#food" data-v="food">מסעדות</a>
+ <a href="#nye" data-v="nye">סילבסטר בקלן</a>
+</nav>
+
+<!-- ============ PLAN ============ -->
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:16px}
+.days button{flex:none;scroll-snap-align:start;min-height:52px;padding:6px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px Heebo,sans-serif;cursor:pointer;line-height:1.2}
+.days button small{display:block;color:var(--mute);font-size:13px}
+.days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.days button[aria-pressed=true] small{color:var(--bg)}
+.tl{list-style:none;margin:14px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.tl time{font-family:"Secular One",sans-serif;font-size:22px;line-height:1.2;white-space:nowrap;color:var(--red)}
+.tl b{display:block}
+.tl span{color:var(--mute);font-size:15px}
+.tk{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.tk .d{font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
+.tk .s{color:var(--mute);font-size:14px}
+.tk .r{grid-row:1/4;grid-column:2}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.chk small{display:block;color:var(--red);font-weight:700}
+</style>
+<main>
+<section class="view band" id="v-plan">
+ <div class="wrap">
+  <nav class="days" id="days" aria-label="ימי הטיול"></nav>
+  <div class="two">
+   <div aria-live="polite">
+    <h2 class="vh" id="dTitle"></h2>
+    <p class="lead" id="dSub" style="margin:0"></p>
+    <ol class="tl" id="dList"></ol>
+    <div class="tip" id="dTip" hidden></div>
+   </div>
+   <aside>
+    <div class="panel" style="margin-bottom:22px" aria-live="polite">
+     <h3>רכבות בזמן אמת</h3>
+     <div class="seg" id="trSt" style="margin-bottom:8px"></div>
+     <div id="trOut"><p class="mute" style="margin:0">בחרו תחנה.</p></div>
+    </div>
+    <h3 style="font-size:24px;margin-bottom:10px">ההזמנות</h3>
+    <div id="tickets"></div>
+    <h3 style="font-size:24px;margin:22px 0 6px">לסגור לפני הטיסה</h3>
+    <div id="todo"></div>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SKI ============ -->
+<style>
+.skifig{position:relative;height:360px;background:var(--card);border-radius:14px}
+.skifig>svg{position:absolute;inset:0;width:100%;height:100%}
+.rt{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.rt button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rtxt{margin:6px 0 0}
+.fc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin-top:10px}
+.fd{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.fd b{display:block;font-family:"Secular One",sans-serif;font-size:24px;font-weight:400;white-space:nowrap}
+.fd small{display:block;color:var(--mute);font-size:13px}
+.links{list-style:none;padding:0;margin:8px 0 0}
+.wrow{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.wrow b{white-space:nowrap}
+.wrow .tt{white-space:nowrap;font-weight:700;direction:ltr}
+.wrow.trip{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.mapv{overflow:auto;max-height:70vh;border-radius:10px;background:var(--bg);touch-action:pan-x pan-y pinch-zoom}
+.mapv img{display:block;max-width:none}
+.links li{padding:8px 0;border-top:1px solid var(--line)}
+</style>
+<section class="view band" id="v-ski">
+ <div class="wrap">
+  <h2 class="vh">סקי ותחזית</h2>
+  <p class="lead">מסלול מומלץ לכל יום, מהמלון ובחזרה, לגולשים בינוניים. הסכמה כאן מראה את הגזרות. המפה המלאה וניווט חי בפאנל משמאל.</p>
+  <div class="two">
+   <div>
+    <div class="rt" id="rt"></div>
+    <div class="skifig"><svg id="skimap" role="img" aria-label="סכמה של גזרות SkiWelt והמסלול היומי המומלץ"></svg></div>
+    <p class="rtxt" id="rtxt"></p>
+    <p class="mute" style="font-size:14px">מקורות: <a href="https://skiwelt.at/en/the-ski-area/skiwelt-scheffau.html">SkiWelt Scheffau</a> · <a href="https://www.yahoo.com/news/ellmau-piste-guide-154500223.html">מדריך מסלולים לאלמאו</a> · <a href="https://ski-austria.com/scheffau/skiing.php">ski-austria</a> · <a href="https://www.weski.com/guides/pistes-maps/austria-scheffau-am-wilden-kaiser">מפת מסלולים להורדה</a></p>
+   </div>
+   <div>
+    <div class="panel">
+     <h3>תחזית ל-16 יום</h3>
+     <div class="seg" id="wLoc" style="margin-bottom:8px"><label><input type="radio" name="wl" value="vil" checked><span>שפאו, הכפר</span></label><label><input type="radio" name="wl" value="mtn"><span>על ההר, 1,650 מ'</span></label><label><input type="radio" name="wl" value="muc"><span>מינכן</span></label><label><input type="radio" name="wl" value="cgn"><span>קלן</span></label></div>
+     <div id="wLive"><p class="mute" style="margin:0">טוען תחזית…</p></div>
+         </div>
+    <div class="panel" style="margin-top:14px">
+     <h3>מפת המסלולים</h3>
+     <p style="margin:0 0 10px">המפה הרשמית והאינטראקטיבית של SkiWelt: כל המעליות, המסלולים, הבקתות ואוטובוסי הסקי, עם מצב פתוח או סגור.</p>
+     <a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="https://skimap.skiwelt.at/" target="_blank" rel="noopener">פתיחת מפת המסלולים</a>
+     <p class="mute" style="font-size:13px;margin:8px 0 0">את קובץ ה-PDF הרשמי (winter-piste-map-2526.pdf) כבר הורדתי למחשב של ז'וזה. כדאי לשמור אותו גם בטלפון, לשימוש בלי קליטה.</p>
+    </div>
+    <div class="panel" style="margin-top:14px">
+     <h3>על המסלול, בזמן אמת</h3>
+     <p style="margin:0 0 8px">לנקודה חיה על המפה תוך כדי גלישה, השתמשו באחת מהאפליקציות האלה:</p>
+     <ul class="links">
+      <li><b>bergfex Ski</b>: מפות מסלולים, מצב מעליות ומעקב GPS</li>
+      <li><b>Slopes</b>: מעקב GPS, ואפשר להוריד מפות מראש לשימוש בלי קליטה</li>
+     </ul>
+     <p class="mute" style="font-size:14px;margin:8px 0 0">כדאי להוריד את המפה מראש. GPS ברקע מרוקן את הסוללה מהר, אז שמרו מטען נייד בכיס.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ MONEY ============ -->
+<style>
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,40px)}
+@media(max-width:780px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px Heebo,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.amt{font-family:"Secular One",sans-serif;font-size:28px;direction:ltr;text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 auto}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);font-size:15px;text-align:center}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.big{font-family:"Secular One",sans-serif;font-size:clamp(44px,8vw,64px);line-height:1;white-space:nowrap}
+.owe{font-size:20px;margin:8px 0 14px}
+.owe b{color:var(--red);white-space:nowrap}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;background:var(--red);border-radius:3px}
+.bar em{font-style:normal;font-weight:700;white-space:nowrap;direction:ltr}
+.status{font-size:13px;color:var(--mute);margin-top:6px}
+.status.ok{color:var(--ok)}
+.list{list-style:none;padding:0;margin:10px 0 0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list .a{font-weight:700;white-space:nowrap;direction:ltr}
+.list small{display:block;color:var(--mute);font-size:13px}
+.del{min-height:36px;padding:4px 10px;font-size:13px}
+.empty{color:var(--mute);padding:14px 0}
+</style>
+<section class="view band" id="v-money">
+ <div class="wrap">
+  <h2 class="vh">הוצאות</h2>
+  <p class="lead">רושמים כל הוצאה של שניכם ומסמנים מי שילם. הסיכום מראה כמה הוצאתם בכל קטגוריה ומי חייב למי. ההוצאות מסונכרנות בין הטלפונים של שניכם, וגם בלי קליטה אפשר להוסיף: הן נשלחות כשהקליטה חוזרת.</p>
+  <div class="mgrid">
+   <div class="panel">
+    <h3>הוצאה חדשה</h3>
+    <form class="form" id="xform" autocomplete="off">
+     <label class="f">סכום באירו<input class="amt" id="x-amt" inputmode="decimal" placeholder="0.00" required></label>
+     <div class="row">
+      <label class="f">קטגוריה<select id="x-cat"></select></label>
+      <label class="f">תאריך<input type="date" id="x-date" min="2026-12-20" max="2027-01-10"></label>
+     </div>
+     <div><div class="mute" style="font-size:14px;margin-bottom:4px">מי שילם</div><div class="seg" id="x-who"></div></div>
+     <div><div class="mute" style="font-size:14px;margin-bottom:4px">על מי זה</div><div class="seg" id="x-split"></div></div>
+     <label class="f">פירוט (לא חובה)<input id="x-note" maxlength="80" placeholder="למשל: ארוחת ערב בסול"></label>
+     <button class="btn pri" type="submit" id="x-save">שמירה</button>
+     <div class="status" id="sync">מתחבר…</div>
+    </form>
+    <details style="margin-top:14px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">שמות ושער לשקל</summary>
+     <div class="row" style="margin-top:8px">
+      <label class="f">שם ראשון<input id="n0" maxlength="20"></label>
+      <label class="f">שם שני<input id="n1" maxlength="20"></label>
+     </div>
+     <label class="f" style="margin-top:8px">שער: כמה שקלים לאירו (מוצג רק אם מילאת)<input id="rate" inputmode="decimal" placeholder="למשל 3.9"></label>
+    </details>
+   </div>
+   <div>
+    <div class="mute">סה"כ בטיול</div>
+    <div class="big" id="tot">€0</div>
+    <div class="mute" id="totSub"></div>
+    <div class="owe" id="owe"></div>
+    <h3 style="font-size:22px">לפי קטגוריה</h3>
+    <div class="bars" id="cats"></div>
+    <h3 style="font-size:22px;margin-top:22px">כל ההוצאות</h3>
+    <ul class="list" id="xlist"></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ BUS ============ -->
+<style>
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-height:1.8}
+.chips span{display:inline-block;white-space:nowrap;padding:1px 7px;margin:2px;border-radius:6px;background:var(--card);font-variant-numeric:tabular-nums}
+.chips span.last{background:var(--red);color:#fff}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:18px}
+</style>
+<section class="view band" id="v-bus">
+ <div class="wrap">
+  <h2 class="vh">אוטובוסים בשפאו</h2>
+  <p class="lead">כל האוטובוסים יוצאים מתחנת Bergbahnen Busterminal, מול המלון. כרטיס האורח נותן נסיעה בחינם בכולם.</p>
+  <div class="two">
+   <div class="panel" aria-live="polite">
+    <h3>האוטובוס הבא</h3>
+    <div class="seg" id="nbDir" style="margin-bottom:8px"><label><input type="radio" name="nbd" value="W" checked><span>לסול / קופשטיין</span></label><label><input type="radio" name="nbd" value="E"><span>לאלמאו / סנט יוהאן</span></label></div>
+    <div class="seg" id="nbDay" style="margin-bottom:10px"><label><input type="radio" name="nbt" value="auto" checked><span>היום</span></label><label><input type="radio" name="nbt" value="WD"><span>יום חול</span></label><label><input type="radio" name="nbt" value="HOL"><span>חג / ראשון</span></label></div>
+    <div id="nb"></div>
+   </div>
+   <div class="panel">
+    <h3>האחרונים בערב</h3>
+    <div class="scroll"><table>
+     <thead><tr><th></th><th>חול (28–30.12)</th><th>חג וראשון (25–27.12)</th></tr></thead>
+     <tbody>
+      <tr><td>לסול</td><td class="t">18:55</td><td class="t">15:55</td></tr>
+      <tr><td>חזרה מסול (מגיע לשפאו)</td><td class="t">20:04</td><td class="t">18:39</td></tr>
+      <tr><td>לאלמאו</td><td class="t">20:04</td><td class="t">18:39</td></tr>
+      <tr><td>חזרה מאלמאו (מגיע לשפאו)</td><td class="t">18:55</td><td class="t">15:55</td></tr>
+     </tbody></table></div>
+    <p class="mute" style="font-size:14px;margin:8px 0 0">כדי לחזור מסול לוקחים אוטובוס לכיוון אלמאו, ולהפך: אלה אותם אוטובוסים שעוברים בשפאו. אחרי האחרון חוזרים במונית.</p>
+   </div>
+  </div>
+  <div class="cards3">
+   <div class="panel"><h3>25.12 · מינכן ← שפאו</h3><ol class="night"><li><time>~10:50</time><div>RB 54 מ-München Ost</div></li><li><time>12:00</time><div>קופשטיין</div></li><li><time>12:05</time><div>אוטובוס 866 מתחנת האוטובוסים שליד הרכבת</div></li><li><time>12:39</time><div>Scheffau Bergbahnen, ליד המלון</div></li></ol><p class="mute" style="font-size:14px;margin:6px 0 0">אם החמצתם: הרכבת שמגיעה ב-13:01, אוטובוס ב-13:35, ושפאו ב-14:09. בחג יוצאים אוטובוסים מקופשטיין רק ב-07:30, 10:35, 12:05, 13:35 ו-15:05.</p></div>
+   <div class="panel"><h3>30.12 · שפאו ← מינכן</h3><ol class="night"><li><time>12:20</time><div>אוטובוס 866 מהמלון</div></li><li><time>13:00</time><div>קופשטיין. ארוחת צהריים בעיר העתיקה</div></li><li><time>14:02</time><div>RB 54 לכיוון מינכן (גם 13:02 אם האוטובוס בזמן)</div></li><li><time>~15:30</time><div>München Hbf, ליד ⟦H3⟧</div></li></ol><p class="mute" style="font-size:14px;margin:6px 0 0">אוטובוסים לקופשטיין ביום חול: 10:20, 11:20, 12:20, 13:20, 14:20, 15:20, 16:20, 17:40.</p></div>
+   <div class="panel"><h3>מוניות</h3><table><tbody id="taxi"></tbody></table></div>
+  </div>
+  <h3 style="font-size:24px;margin:26px 0 8px">כל היציאות מהמלון</h3>
+  <div class="scroll"><table>
+   <thead><tr><th style="width:9em"></th><th>לסול / קופשטיין / וורגל</th><th>לאלמאו / סנט יוהאן / קיצביהל</th></tr></thead>
+   <tbody id="busAll"></tbody>
+  </table></div>
+  <p class="mute" style="font-size:14px">865 לוורגל עוצר ב-Söll Dorf. 866 לקופשטיין עוצר ב-Söll Kreisverkehr West, בקצה הכפר. לפי ÖBB Scotty, נבדק ב-11.12.2026. ÖBB מציינים שלוח הזמנים של 2027 עוד יכול להשתנות.</p>
+  <h3 style="font-size:24px;margin:26px 0 8px">אוטובוסי סקי</h3>
+  <p class="mute" style="margin:0 0 8px">בחינם עם סקי-פס או כרטיס האורח. לוח זמנים לעונה, מ-19.12.2026.</p>
+  <div class="scroll"><table>
+   <thead><tr><th style="width:11em">קו</th><th>יציאות</th></tr></thead>
+   <tbody id="busT"></tbody>
+  </table></div>
+  <div class="cards3">
+  <div class="tip">בקשו מ-⟦H2⟧ לשלוח את כרטיס האורח במייל לפני 25.12, ותדפיסו אותו. ככה גם האוטובוס מקופשטיין ב-25.12 בחינם.</div>
+  <p class="mute" style="font-size:14px;margin-top:14px">ה-KaiserJet פועל רק בקיץ. מקורות: <a href="https://fahrplan.oebb.at">ÖBB Scotty</a> · <a href="https://www.wilderkaiser.info/en/ski-bus.html">לוח אוטובוסי הסקי, Wilder Kaiser</a> · <a href="https://www.wilderkaiser.info/en/bus-services-and-timetables.html">תחבורה ציבורית וכרטיס האורח</a></p>
+ </div>
+</section>
+
+<!-- ============ FOOD ============ -->
+<style>
+.fsec{margin-top:26px}
+.fsec h3{font-size:26px;margin-bottom:4px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px;margin-top:10px}
+.fc{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.fc .ty{font-size:13px;color:var(--red);font-weight:700}
+.fc b{font-size:18px}
+.fc p{margin:0;font-size:15px}
+.fc .pr{color:var(--mute);font-size:14px}
+.fc a{font-size:14px;margin-top:auto}
+.fil{display:flex;flex-wrap:wrap;gap:6px}
+.fil button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="view band" id="v-food">
+ <div class="wrap">
+  <h2 class="vh">איפה לאכול</h2>
+  <p class="lead">בחג המולד ובראש השנה הרבה מקומות סגורים או עובדים בשעות מקוצרות. כדאי להזמין מקום או לבדוק לפני שיוצאים.</p>
+  <div class="fil" id="ffil"></div>
+  <div id="food"></div>
+ </div>
+</section>
+
+<!-- ============ NYE ============ -->
+<style>
+.spots{display:grid;gap:10px;margin-top:10px}
+.spot{display:grid;grid-template-columns:3em minmax(0,1fr);gap:12px;padding:12px;border-radius:12px;background:var(--card)}
+.spot .n{font-family:"Secular One",sans-serif;font-size:30px;color:var(--red);line-height:1}
+.spot.pick{outline:2px solid var(--red)}
+.spot p{margin:2px 0 0;font-size:15px}
+.night{list-style:none;padding:0;margin:0}
+.night li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.night time{font-family:"Secular One",sans-serif;font-size:20px;color:var(--red);white-space:nowrap}
+</style>
+<section class="view band" id="v-nye">
+ <div class="wrap">
+  <h2 class="vh">סילבסטר בקלן</h2>
+  <p class="lead">ההמלצה: גשר Severinsbrücke. יש ממנו נוף לריין ולבנייני ה-Kranhäuser, והוא פחות צפוף מגשר הוהנצולרן. אין זיקוקים רשמיים של העירייה; כל הזיקוקים הם של אנשים פרטיים, לאורך כל הנהר.</p>
+  <div class="two">
+   <div>
+    <h3 style="font-size:24px">נקודות תצפית</h3>
+    <div class="spots" id="spots"></div>
+   </div>
+   <div>
+    <div class="panel">
+     <h3>הערב שלכם</h3>
+     <ol class="night">
+      <li><time>20:05</time><div>ICE 514 מגיעה ל-Köln Hbf</div></li>
+      <li><time>20:45</time><div>מורידים מזוודות בדירה</div></li>
+      <li><time>21:15</time><div>ארוחת ערב, רק עם הזמנה מראש. בערב הזה הרבה מסעדות מגישות תפריט קבוע</div></li>
+      <li><time>23:15</time><div>יוצאים לגשר. לכו ברגל או בתחבורה הציבורית, בלי רכב</div></li>
+      <li><time>00:00</time><div>זיקוקים מעל הריין</div></li>
+     </ol>
+    </div>
+    <div class="tip"><b>הכללים השנה:</b> מ-18:00 עד 05:00 אסור להחזיק ולהדליק זיקוקים באלטשטאדט, על גדות הריין ועל הגשרים Hohenzollern, Deutzer ו-Severin. בתוך טבעת הרינגים אסורים קולנים כל היום, וסביב הקתדרלה אסור אפילו להחזיק זיקוקים. ה-Rheinboulevard ומדרגות הריין סגורים. קחו בגדים חמים.</div>
+    <p class="mute" style="font-size:14px">מקורות: <a href="https://www.koeln.de/silvester/silvester-koeln-feuerwerk-ausblick/">koeln.de</a> · <a href="https://koeln.mitvergnuegen.com/2025/silvester-feuerwerk-gucken/">Mit Vergnügen Köln</a> · <a href="https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/stadt-koeln-erweitert-feuerwerksverbotszonen-zum-jahreswechsel">עיריית קלן</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band" style="font-size:13px;color:var(--mute)"><div class="wrap"><button class="btn" type="button" id="logout" style="float:left;margin-inline-start:12px">יציאה</button>כדאי לבדוק זמני רכבות ואוטובוסים ביום עצמו באפליקציות DB ו-VVT. העמוד נעול בסיסמה. אין בו מספרי הזמנה, מחירים או מסמכים. את הכרטיסים פותחים באפליקציות של אל על ו-DB.</div></footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAghoN25oNAu7-o39naRkCiSoG-C-JUHiU",authDomain:"trip-2026-9849f.firebaseapp.com",projectId:"trip-2026-9849f",storageBucket:"trip-2026-9849f.firebasestorage.app",messagingSenderId:"971551362693",appId:"1:971551362693:web:0a2e8ab9a5ece0557363ec"});
+const auth=getAuth(app);
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=initializeFirestore(app,{})}
+const EMAIL="us@trip2026.app";
+const HOT={H1:"המלון במינכן",H1A:"ליד München Ost",H2:"המלון בשפאו",H2A:"מול הרכבל",H3:"המלון ליד München Hbf",H3A:"ליד התחנה המרכזית"};
+const T=s=>String(s??"").replace(/⟦(\w+)⟧/g,(m,k)=>HOT[k]??"");
+const g=id=>document.getElementById(id);
+let started=false;
+function fillStatic(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.includes("⟦"))n.nodeValue=T(n.nodeValue)}
+function begin(){if(started)return;started=true;fillStatic();document.body.classList.remove("locked");start()}
+onAuthStateChanged(auth,u=>{
+ if(u){let t=setTimeout(begin,3500);
+  const un=onSnapshot(doc(db,"meta","hotels"),s=>{if(s.exists())Object.assign(HOT,s.data());if(!s.metadata.fromCache||s.exists()){clearTimeout(t);begin()}},()=>{clearTimeout(t);begin()});
+ }else{if(started){location.reload();return}g("gwait").hidden=true;g("gfields").style.display="grid";g("gpass").focus()}
+});
+g("gform").addEventListener("submit",async e=>{e.preventDefault();const b=g("gbtn");b.disabled=true;g("gerr").textContent="";
+ try{await signInWithEmailAndPassword(auth,EMAIL,g("gpass").value)}
+ catch(err){const c=err&&err.code||"";g("gerr").textContent=c.includes("network")?"אין חיבור לאינטרנט. נסו שוב כשיש קליטה.":c.includes("too-many")?"יותר מדי ניסיונות. חכו כמה דקות.":"הסיסמה לא נכונה."}
+ b.disabled=false});
+g("logout").addEventListener("click",()=>signOut(auth));
+function start(){
+
+const esc=s=>T(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();
+const todayStr=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+/* ---------- data ---------- */
+const DAYS=[
+ {d:"2026-12-24",w:"ה׳",t:"נחיתה במינכן",s:"ערב חג המולד · ⟦H1⟧",i:[["20:00","נחיתה, LY351","בחודש האחרון הטיסה הזאת איחרה בממוצע 37 דקות"],["20:45","רכבת S8 לתחנת München Ost","כ-40 דקות, בלי החלפות"],["21:40","הליכה למלון","7–10 דקות מהתחנה"]],tip:"רוב המסעדות סגורות בערב חג המולד. תאכלו בטיסה או בשדה."},
+ {d:"2026-12-25",w:"ו׳",t:"נסיעה לשפאו",s:"חג המולד · ⟦H2⟧",i:[["~10:30","צ'ק-אאוט והליכה ל-München Ost","במלון אין ארוחת בוקר"],["~10:50","RB 54 מ-München Ost לקופשטיין","בת הזוג נוסעת עם הדויטשלנד-טיקט; אתה צריך כרטיס"],["12:05","אוטובוס 866 מקופשטיין","יוצא 5 דקות אחרי שהרכבת מגיעה, מתחנת האוטובוסים שליד הרכבת. אם החמצתם, הבא ב-13:35"],["12:39","Scheffau Bergbahnen, מול המלון",""],["14:00","Sporthaus Edinger","איסוף הציוד, וקניית סקי-פס לארבעה ימים אחרי שבודקים את התחזית"]],tip:"בחג יוצאים מעט אוטובוסים מקופשטיין: 07:30, 10:35, 12:05, 13:35 ו-15:05. הלוח המלא בלשונית האוטובוסים."},
+ {d:"2026-12-26",w:"ש׳",t:"יום סקי 1",s:"SkiWelt · מתחממים",i:[["09:00","רכבל Brandstadlbahn","ממש מול המלון"],["12:30","ארוחת צהריים ב-Bergrestaurant Brandstadl","1,650 מטר, נוף לווילדר קייזר"],["16:00","משאירים את הציוד במחסן החנות",""]]},
+ {d:"2026-12-27",w:"א׳",t:"יום סקי 2",s:"SkiWelt · לכיוון אלמאו",i:[["09:00","עולים לאזור Brandstadl",""],["12:30","ארוחת צהריים ב-Rübezahl-Alm, אלמאו","בקתה כפרית"],["15:30","חוזרים לשפאו לפני שהמעליות נסגרות",""]]},
+ {d:"2026-12-28",w:"ב׳",t:"יום סקי 3",s:"SkiWelt · ערב בסול",i:[["09:00","יום סקי לכיוון סול","ארוחת צהריים ב-Alpengasthof Hochsöll"],["18:00","אוטובוס 865 לסול (Söll Dorf)","בחינם עם כרטיס האורח"],["20:04","האוטובוס האחרון חזרה מגיע לשפאו","אחרי זה רק מונית: Taxi Gatt, להזמין כבר בבוקר"]]},
+ {d:"2026-12-29",w:"ג׳",t:"יום סקי 4",s:"SkiWelt · יום אחרון",i:[["09:00","יום הסקי האחרון","ארוחת צהריים ב-Au Alm"],["16:30","מחזירים את הציוד","ב-Sporthaus Edinger"]]},
+ {d:"2026-12-30",w:"ד׳",t:"אגם ומינכן",s:"⟦H3⟧",i:[["08:50","קו 33 מתחנת Bergbahn לאגם הינטרשטיינר","בחינם עם כרטיס האורח"],["09:15","הליכה חורפית סביב האגם הקפוא","5.7 ק\"מ, כשעתיים"],["11:42","חוזרים לתחנת Bergbahn בקו 33",""],["12:20","צ'ק-אאוט ואוטובוס 866 לקופשטיין","מגיע ב-13:00; ארוחת צהריים בעיר העתיקה"],["14:02","RB 54 מקופשטיין","מגיע ל-München Hbf בסביבות 15:30"],["19:00","ארוחת ערב ב-Augustiner Stammhaus","Neuhauser Straße, לא רחוק מהמלון"]]},
+ {d:"2026-12-31",w:"ה׳",t:"מינכן לקלן",s:"ערב השנה החדשה",i:[["12:00","ארוחת צהריים ב-Augustiner Klosterwirt","ליד ה-Frauenkirche"],["15:28","ICE 514 מ-München Hbf","כ-4.5 שעות"],["20:05","הגעה ל-Köln Hbf",""],["23:15","יוצאים ל-Severinsbrücke","פירוט בלשונית סילבסטר"]],tip:"מ-18:00 אסור להחזיק או להדליק זיקוקים באלטשטאדט, על גדות הריין ועל הגשרים."},
+ {d:"2027-01-01",w:"ו׳",t:"ראש השנה",s:"קלן · יום מנוחה",i:[["11:00","בראנץ' באחד מבתי הקפה שפתוחים בחג","בדקו באינסטגרם של המקום לפני שיוצאים"]]},
+ {d:"2027-01-02",w:"ש׳",t:"קלן",s:"הקתדרלה והאלטשטאדט",i:[["10:00","הקתדרלה והאלטשטאדט",""],["13:00","ארוחת צהריים ב-Früh am Dom",""],["19:30","ארוחת ערב בבלגישס פירטל",""]]},
+ {d:"2027-01-03",w:"א׳",t:"קלן",s:"יום אחרון · לארוז",i:[["12:00","ארוחת צהריים ב-Päffgen, Friesenstraße",""],["21:00","אורזים ומכוונים שעון מעורר","הרכבת יוצאת ב-06:55"]]},
+ {d:"2027-01-04",w:"ב׳",t:"טיסה הביתה",s:"פרנקפורט · LY358",i:[["06:55","ICE מ-Köln Hbf","הכרטיס באפליקציית DB Navigator"],["07:49","Frankfurt Flughafen Fernbf","טרמינל 1"],["11:00","המראה, LY358",""]]}
+];
+const TK=[["24.12","טיסה תל אביב–מינכן","אל על, נחיתה כ-20:00",""],["24–25.12","⟦H1⟧","⟦H1A⟧",""],["25–30.12","⟦H2⟧","⟦H2A⟧",""],["30–31.12","⟦H3⟧","⟦H3A⟧",""],["31.12","ICE 514, 15:28","München Hbf → Köln Hbf",""],["4.1","ICE 06:55 → 07:49","Köln Hbf → שדה התעופה בפרנקפורט",""],["4.1","LY358, 11:00","פרנקפורט → תל אביב, טרמינל 1",""]];
+const TODO=[["card","לבקש מ-⟦H2⟧ לשלוח את כרטיס האורח במייל","לפני 25.12"],["hotel","החלטה סופית על ⟦H2⟧ (ביטול חינם עד 17.12)","עד 16.12"],["ins","ביטוח נסיעות עם כיסוי לתאונות סקי","עד 20.12"],["rent","השכרת ציוד אונליין ב-Edinger","עד 20.12"],["nyed","הזמנת שולחן לארוחת ערב ב-31.12 בקלן","השבוע"],["kuf","כרטיס רכבת לקופשטיין בשבילך","25.12"],["taxi","הזמנת מונית לחזרה מסול","28.12"]];
+const STOPS=[["מינכן","24.12",0],["שפאו","25–30.12",1],["מינכן","30.12",6],["קלן","31.12",7],["פרנקפורט","4.1",11]];
+const BUS=[
+ ["קו 34 · Blaiken","לרכבל: 08:28 · 09:08 · 09:48 · 10:28 · 11:08 · 11:48|מהרכבל: 14:00 · 14:30 · 15:00 · 15:30 · 16:00 · 16:30 · 17:00","הקו של התחנה הכי קרובה למלון (Blaiken)"],
+ ["קו 31 · כפר ↔ רכבל","כל 15 דקות, 08:00–12:30 ו-14:00–17:30","הדרך הכי מהירה למרכז הכפר. אין שירות בין 12:30 ל-14:00"],
+ ["קו 32 · רכבל ↔ כפר","מהרכבל: 08:00 · 08:31 · 09:02 · 09:33 · 10:04 · 10:35 · 11:06|מהרכבל, אחר הצהריים: 13:29 · 14:00 · 14:31 · 15:02 · 15:33 · 16:04 · 16:35 · 17:06","עובר דרך Bruggenmoos ו-Oberfeld"],
+ ["קו 33 · אגם הינטרשטיינר","מהרכבל: 08:10 · 08:50 · 09:35 · 10:20 · 11:05 · 13:00 · 14:00 · 15:00 · 16:00 · 16:45|חזרה לרכבל: 08:47 · 09:27 · 10:12 · 10:57 · 11:42 · 13:37 · 14:37 · 15:37 · 16:37 · 17:22","אוטובוס סקי והליכה; עוצר ב-Seestüberl ליד האגם"]
+];
+const BWD="05:58-5Wg 06:08-6SJ 06:30-5Kb 06:40-6K 06:55-5Wg 07:10-6SJ 07:20-5Kb 07:35-6K 07:58-5Wg 08:08-6SJ 08:23-6K 08:29-5Kb 08:58-5Wg 09:18-6SJ 09:20-6K 09:29-5Kb 09:58-5Wg 10:04-6SJ 10:20-6K 11:14-6SJ 11:20-5Kb 11:20-6K 11:58-5Wg 12:04-6SJ 12:20-5Kb 12:20-6K 13:00-5Wg 13:17-6SJ 13:20-6K 14:04-6SJ 14:05-5Wg 14:20-6K 14:33-5Kb 15:14-6SJ 15:20-5Kb 15:20-6K 16:06-5Wg 16:08-6SJ 16:20-6K 17:16-6SJ 17:40-6K 18:00-5Wg 18:04-6SJ 18:29-5Kb 18:55-5Wg 19:14-6SJ 19:34-5Kb 20:04-6SJ";
+const BHOL="08:04-6SJ 08:10-6K 08:58-5Wg 09:40-6K 10:34-5Kb 11:09-6SJ 11:30-5Wg 12:39-6SJ 12:40-6K 13:34-5Kb 13:40-5Wg 14:09-6G 14:10-6K 15:39-6SJ 15:42-6K 15:55-5Wg 16:34-5Kb 18:04-5Kb 18:39-6SJ";
+const DEST={Wg:"וורגל דרך Söll Dorf",K:"קופשטיין דרך סול",SJ:"סנט יוהאן דרך אלמאו",Kb:"קיצביהל דרך אלמאו",G:"גואינג דרך אלמאו"};
+const parseB=s=>s.split(" ").map(x=>{const m=x.match(/^(\d\d:\d\d)-(\d)(\w+)$/);return{t:m[1],l:"86"+m[2],d:m[3],w:m[3]==="Wg"||m[3]==="K"?"W":"E"}});
+const BUSES={WD:parseB(BWD),HOL:parseB(BHOL)};
+const HOLS=["2026-12-25","2026-12-26","2027-01-01","2027-01-06"];
+const TAXI=[["Taxi Gatt, שפאו","+43 5358 8112"],["Taxi SOS 24h, אלמאו","+43 5358 44344"],["Taxi Royal, סול","+43 664 3293979"],["Taxi Stefan, סול","+43 5333 6161"]];
+const FOOD=[
+ ["מינכן",[
+  ["Augustiner Klosterwirt","בווארי","ליד ה-Frauenkirche, מנות עיקריות €13–35. פתוח 11:30–22:00, גם בחגים.","31.12 בצהריים","https://www.schlemmer-atlas.de/restaurants/deutschland/muenchen/augustiner-klosterwirt/"],
+  ["Augustiner Stammhaus","בווארי היסטורי","במדרחוב Neuhauser Straße 27. בירת אוגוסטינר מוגשת במקום הזה מאז 1328. פתוח 10:00–23:59.","30.12 בערב","https://maps.adac.de/poi/augustiner-stammhaus-muenchen"],
+  ["Augustiner-Keller","מרתף בירה","במקסוורשטאדט, ליד התחנה המרכזית. ב-24.12 פתוח רק 10:00–16:00, אז הוא לא מתאים לערב הנחיתה.","30.12","https://maps.adac.de/poi/augustiner-keller-muenchen"]]],
+ ["שפאו, סול ואלמאו",[
+  ["Bergrestaurant Brandstadl","על ההר, 1,650 מ'","בראש רכבל שפאו. בחורף בשירות עצמי, פתוח 09:00–17:00. נוף לווילדר קייזר ולקיצביהלר הורן.","צהריים, יום סקי","https://www.tirol.at/aktivitaeten/kulinarik/gastronomie/bergrestaurant-brandstadl"],
+  ["Au Alm","בקתת סקי","בתחנה העליונה של רכבל הכיסאות Aualm, באזור הסקי של שפאו.","צהריים, יום סקי","https://www.tyrol.com/activities/food/restaurants/au-alm-skihuette"],
+  ["Alpengasthof Hochsöll","בקתה מעל סול","מופיע במדריך הבקתות של Falstaff ל-2025. נוף לווילדר קייזר, ומגיעים אליו גם במעלית.","צהריים, יום סקי","https://www.falstaff.com/en/alpine-huts/alpengasthof-hochsoell-soell"],
+  ["Rübezahl-Alm","בקתה כפרית, אלמאו","בקתה ותיקה ומוכרת באזור הסקי של אלמאו.","צהריים, יום סקי","https://wanderlog.com/list/geoCategory/201873"],
+  ["המסעדה של המלון","טירולי","במלון שלכם (⟦H2⟧). הכי פשוט אחרי יום סקי.","ערב",""],
+  ["Gasthof zum Wilden Kaiser","טירולי, שפאו","גסטהוף משפחתי ליד הרכבל, עם חדרי אוכל טירוליים חמימים.","ערב","https://www.tirol.at/aktivitaeten/kulinarik/gastronomie/gasthof-zum-wilden-kaiser"],
+  ["Gasthof Bärnstatt","טירולי, בדרך לאגם","פתוח 17:00–22:00, אבל אוכל חם מוגש רק עד 20:00. סגור בימי חמישי. מגיעים במונית.","ערב","https://www.tirol.at/aktivitaeten/kulinarik/gastronomie/gasthof-baernstatt-1"],
+  ["AlpenSchlössl, סול","à la carte","אוכל חם 12:00–20:00. כדאי להזמין: +43 5333 6400.","ערב בסול","https://www.tirol.at/aktivitaeten/kulinarik/gastronomie/hotel-alpenschloessl-1"]]],
+ ["קלן",[
+  ["Früh am Dom","בית בירה","בית הבירה הגדול בקלן, עד 1,500 מקומות. הקלש נמזג מחביות עץ.","צהריים","https://www.koeln.de/tourismus/ll/brauhaus-koeln/"],
+  ["Gaffel am Dom","בית בירה","מול הקתדרלה ומול הכניסה הראשית לתחנה המרכזית. מגישים גם ארוחת בוקר קלנית.","בוקר או ערב","https://www.koeln.de/gastro/eintrag/4273/restaurants/gaffel-am-dom"],
+  ["Päffgen","בית בירה, Friesenstraße","פועל מאז 1884. גינת הבירה שלו פתוחה כל השנה, ובחורף מכסים אותה בגג זכוכית. המנה הידועה: שוק חזיר עם רוטב מאלט.","ערב","https://www.koeln.de/tourismus/ll/brauhaus-koeln/brauhaus-paeffgen/"],
+  ["Peters Brauhaus","בית בירה, Alter Markt","אוכל ריינלנדי: סאוארבראטן והמכן עם כרוב כבוש.","ערב","https://www.koeln.de/tourismus/ll/brauhaus-koeln/peters-brauhaus/"],
+  ["Brauerei zur Malzmühle","בית בירה, Heumarkt 6","המבשלה השנייה בוותיקה בקלן. בצהריים, 12:00–14:30, יש תפריט עסקי זול.","צהריים","https://koeln.mitvergnuegen.com/2026/urige-brauhaeuser"],
+  ["Henne Weinbar","אירופאי מודרני","באלטשטאדט, עד €30 לאדם. דירוג 4.9 ב-OpenTable.","ערב","https://www.opentable.hk/diners-choice/koln/innenstadt/food"],
+  ["PULS","שף, מיוחד","מסעדה של Daniel Gottschlich, שף עם שני כוכבי מישלן. מעל €51 לאדם, כדאי לקחת את Chef's Choice.","ארוחה חגיגית","https://www.opentable.hk/diners-choice/koln/innenstadt/food"],
+  ["Tigermilch","פרואני, Belgisches Viertel","חובה לאוהבי מטבח פרואני. כדאי להזמין.","ערב","https://koeln.mitvergnuegen.com/2026/restaurants-belgisches-viertel/"],
+  ["Rievkoochebud","חטיף, Salzgasse","לביבות תפוחי אדמה קלניות באלטשטאדט.","בדרך","https://koeln.mitvergnuegen.com/2025/restaurants-altstadt"]]]
+];
+const SPOTS=[
+ ["Severinsbrücke","נוף לריין ולבנייני ה-Kranhäuser, ופחות צפוף מגשר הוהנצולרן. מגיעים מתחנות Severinstraße או Suevenstraße. בסביבות 22:00 נסגר לרכבים בכיוון העיר.",1],
+ ["Hohenzollernbrücke","הנוף הכי מפורסם: הקתדרלה והאלטשטאדט. סמוך לתחנה המרכזית, וצפוף מאוד לקראת חצות.",0],
+ ["Pollerwiesen","כרי דשא ליד גשר הסיבוב, מול ה-Kranhäuser. מבט רחב על העיר בגדה השמאלית, ושקט יותר.",0],
+ ["Rheinpark","מדשאות דרומית לגשר Zoobrücke. מספר הנכנסים מוגבל וצריך להגיע עד 20:00, אז זה לא מסתדר לכם.",0]
+];
+
+/* ---------- hero ---------- */
+const dayIdx=DAYS.findIndex(x=>x.d===todayStr);
+let cur=dayIdx>=0?dayIdx:0;
+const left=Math.round((new Date(2026,11,24)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$("count").innerHTML=left>0?"<b>"+left+"</b><div>"+(left===1?"יום עד הטיסה":"ימים עד הטיסה")+"</div>":dayIdx>=0?"<b>יום "+(dayIdx+1)+"</b><div>מתוך 12</div>":"<b>2027</b><div>הטיול הסתיים</div>";
+const svg=$("route");
+function drawRoute(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const m=Math.min(56,W*.09),y=H*.6,n=STOPS.length,X=k=>W-m-k*(W-2*m)/(n-1),small=W<520;
+ const x1=X(1),x2=X(2),mid=(x1+x2)/2,sp=Math.abs(x1-x2);let a="";
+ [[mid-sp*.45,.5],[mid-sp*.18,.85],[mid+sp*.1,1],[mid+sp*.38,.7]].forEach(p=>{const h=(y-12)*p[1]*.85,w=sp*.32;a+='<path d="M'+(p[0]-w)+" "+y+" L"+p[0]+" "+(y-h)+" L"+(p[0]+w)+" "+y+' Z" fill="#fff" opacity=".18"/><path d="M'+(p[0]-w*.28)+" "+(y-h*.72)+" L"+p[0]+" "+(y-h)+" L"+(p[0]+w*.28)+" "+(y-h*.72)+' Z" fill="#fff" opacity=".85"/>'});
+ a+='<line x1="'+X(0)+'" y1="'+y+'" x2="'+X(n-1)+'" y2="'+y+'" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
+ STOPS.forEach((s,k)=>{const x=X(k),on=k<n-1?cur>=s[2]&&cur<STOPS[k+1][2]:cur>=s[2];
+  a+='<circle cx="'+x+'" cy="'+y+'" r="'+(on?13:9)+'" fill="'+(on?"#fff":"var(--band)")+'" stroke="#fff" stroke-width="4"/>';
+  a+='<text x="'+x+'" y="'+(y+34)+'" text-anchor="middle" fill="#fff" font-size="'+(small?13:16)+'" font-weight="700" font-family="Heebo,sans-serif">'+esc(s[0])+"</text>";
+  if(!small||k%2===0||on)a+='<text x="'+x+'" y="'+(y+53)+'" text-anchor="middle" fill="#fff" opacity=".85" font-size="13" font-family="Heebo,sans-serif">'+esc(s[1])+"</text>"});
+ svg.innerHTML=a;
+}
+const roRoute=new ResizeObserver(drawRoute);roRoute.observe(svg);
+
+/* ---------- tabs ---------- */
+const VIEWS=["plan","ski","money","bus","food","nye"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"plan";
+ VIEWS.forEach(n=>$("v-"+n).classList.toggle("on",n===v));
+ document.querySelectorAll(".tabs a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+addEventListener("hashchange",route);route();
+
+/* ---------- plan ---------- */
+const daysEl=$("days");
+daysEl.innerHTML=DAYS.map((x,i)=>{const p=x.d.split("-");return '<button type="button" id="day-'+i+'" aria-pressed="false">'+esc(x.w)+" "+(+p[2])+"."+(+p[1])+"<small>"+esc(x.t)+"</small></button>"}).join("");
+function show(i){cur=i;const x=DAYS[i],p=x.d.split("-");
+ $("dTitle").textContent=x.t;$("dSub").textContent="יום "+x.w+", "+(+p[2])+"."+(+p[1])+"."+p[0]+" · "+T(x.s);
+ $("dList").innerHTML=x.i.map(r=>"<li><time>"+esc(r[0])+"</time><div><b>"+esc(r[1])+"</b>"+(r[2]?"<span>"+esc(r[2])+"</span>":"")+"</div></li>").join("");
+ $("dTip").hidden=!x.tip;$("dTip").textContent=x.tip||"";
+ daysEl.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i?"true":"false"));drawRoute()}
+daysEl.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(+b.id.slice(4))});
+daysEl.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const n=Math.max(0,Math.min(DAYS.length-1,cur+(e.key==="ArrowLeft"?1:-1)));show(n);$("day-"+n).focus()}});
+const TKK=["fly1","gam","sch","coc","ice1","ice2","fly2"];
+$("tickets").innerHTML=TK.map(t=>'<div class="tk"><span class="d">'+esc(t[0])+"</span><b>"+esc(t[1])+'</b><span class="s">'+esc(t[2])+"</span></div>").join("");
+$("tickets").addEventListener("click",async e=>{const b=e.target.closest("button[data-c]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="הועתק ✓"}catch(err){b.textContent=b.dataset.c}});
+let done={};
+function renderTodo(){$("todo").innerHTML=TODO.map(t=>'<label class="chk'+(done[t[0]]?" done":"")+'"><input type="checkbox" id="todo-'+t[0]+'"'+(done[t[0]]?" checked":"")+"><span>"+esc(t[1])+"<small>"+esc(t[2])+"</small></span></label>").join("")}
+renderTodo();
+$("todo").addEventListener("change",e=>{done[e.target.id.slice(5)]=e.target.checked;renderTodo();setDoc(doc(db,"meta","todo"),{done}).catch(()=>{})});
+show(cur);if(dayIdx>=0)$("day-"+dayIdx).scrollIntoView({block:"nearest",inline:"center"});
+
+/* ---------- bus ---------- */
+$("busT").innerHTML=BUS.map(b=>"<tr><td><b>"+esc(b[0])+'</b><div class="mute" style="font-size:13px">'+esc(b[2])+'</div></td><td class="chips">'+b[1].split("|").map(row=>{const [lbl,times]=row.includes(": ")?row.split(": "):["",row];const ts=times.split(" · ");return '<div>'+(lbl?'<span style="background:none;padding:0;color:var(--mute)">'+esc(lbl)+"</span> ":"")+ts.map((t,i)=>'<span'+(ts.length>1&&i===ts.length-1?' class="last"':"")+">"+esc(t)+"</span>").join("")+"</div>"}).join("")+"</td></tr>").join("");
+$("busAll").innerHTML=[["WD","חול"],["HOL","חג וראשון"]].map(([k,n])=>"<tr><td><b>"+n+'</b></td><td class="chips">'+BUSES[k].filter(b=>b.w==="W").map(b=>'<span title="'+esc(DEST[b.d])+'">'+b.t+" <small>"+b.l+"</small></span>").join("")+'</td><td class="chips">'+BUSES[k].filter(b=>b.w==="E").map(b=>'<span title="'+esc(DEST[b.d])+'">'+b.t+" <small>"+b.l+"</small></span>").join("")+"</td></tr>").join("");
+function dayType(){const d=new Date();const s=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());return d.getDay()===0||HOLS.includes(s)||s==="2026-12-27"?"HOL":"WD"}
+function renderNB(){const dir=$("nbDir").querySelector("input:checked").value,sel=$("nbDay").querySelector("input:checked").value,dt=sel==="auto"?dayType():sel;
+ const n=new Date(),nm=sel==="auto"?n.getHours()*60+n.getMinutes():0,toM=t=>+t.slice(0,2)*60+ +t.slice(3);
+ const list=BUSES[dt].filter(b=>b.w===dir&&toM(b.t)>=nm).slice(0,4);
+ $("nb").innerHTML=(list.length?list.map((b,i)=>'<div style="display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)"><b style="font-family:\'Secular One\',sans-serif;font-size:'+(i?22:34)+'px;color:var(--red);white-space:nowrap">'+b.t+"</b><span>קו "+b.l+" ל"+esc(DEST[b.d])+(i===0&&sel==="auto"?' <span class="mute">· בעוד '+(toM(b.t)-nm)+" דק'</span>":"")+"</span></div>").join(""):'<p style="margin:0">אין יותר אוטובוסים היום בכיוון הזה. מונית: Taxi Gatt, <span dir="ltr">+43 5358 8112</span>.</p>')+'<p class="mute" style="font-size:13px;margin:6px 0 0">לוח זמנים של '+(dt==="HOL"?"חג וראשון":"יום חול")+"</p>"}
+$("nbDir").addEventListener("change",renderNB);$("nbDay").addEventListener("change",renderNB);renderNB();setInterval(renderNB,60000);
+$("taxi").innerHTML=TAXI.map(t=>"<tr><td>"+esc(t[0])+'</td><td style="direction:ltr;text-align:right;white-space:nowrap">'+esc(t[1])+"</td></tr>").join("");
+
+/* ---------- food ---------- */
+let ffil="all";
+const fNames=["הכול"].concat(FOOD.map(f=>f[0]));
+$("ffil").innerHTML=fNames.map((n,i)=>'<button class="btn" type="button" data-f="'+(i?i-1:"all")+'" aria-pressed="'+(i?"false":"true")+'">'+esc(n)+"</button>").join("");
+function renderFood(){$("food").innerHTML=FOOD.map((sec,si)=>ffil!=="all"&&+ffil!==si?"":'<div class="fsec"><h3>'+esc(sec[0])+'</h3><div class="fcards">'+sec[1].map(r=>'<div class="fc"><span class="ty">'+esc(r[1])+"</span><b>"+esc(r[0])+"</b><p>"+esc(r[2])+'</p><span class="pr">מתאים ל: '+esc(r[3])+'</span>'+(r[4]?'<a href="'+esc(r[4])+'" target="_blank" rel="noopener">מקור</a>':"")+'</div>').join("")+"</div></div>").join("")}
+$("ffil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ffil=b.dataset.f;$("ffil").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderFood()});
+renderFood();
+
+/* ---------- nye ---------- */
+$("spots").innerHTML=SPOTS.map((s,i)=>'<div class="spot'+(s[2]?" pick":"")+'"><span class="n">'+(i+1)+"</span><div><b>"+esc(s[0])+(s[2]?' <span style="color:var(--red);font-size:14px">· ההמלצה</span>':"")+"</b><p>"+esc(s[1])+"</p></div></div>").join("");
+
+/* ---------- ski ---------- */
+const NODES={soll:[.12,.28,"סול · Hohe Salve"],brand:[.42,.3,"Brandstadl 1,650 מ'"],hotel:[.42,.62,"המלון · Blaiken"],hart:[.7,.3,"אלמאו · Hartkaiser"],going:[.9,.42,"גואינג"],zins:[.42,.82,"Zinsberg"],brix:[.2,.9,"בריקסן"],west:[.06,.66,"וסטנדורף"]};
+const EDGES=[["hotel","brand"],["soll","brand"],["brand","hart"],["hart","going"],["brand","zins"],["zins","brix"],["brix","west"]];
+const RT=[
+ ["26.12 · חימום",["hotel","brand","hotel"],"מתחממים על המסלולים הכחולים והאדומים סביב Brandstadl. השלג הכי טוב באזור הוא כאן, כי המסלולים הארוכים פונים צפונה. בסוף היום גולשים במסלול העמק הכחול עד הכפר."],
+ ["27.12 · אלמאו",["hotel","brand","hart","hotel"],"מזרחה ל-Hartkaiser באלמאו. חוזרים למלון במסלול אדום ארוך שיורד ישר ל-Blaiken, לתחנת הרכבל של שפאו."],
+ ["28.12 · סול",["hotel","brand","soll","brand","hotel"],"מערבה לכיוון סול והוהה זאלווה. ארוחת צהריים ב-Hochsöll. בערב חוזרים לסול לאפרה-סקי."],
+ ["29.12 · בריקסן",["hotel","brand","zins","brix","zins","brand","hotel"],"דרומה דרך Zinsberg למסלולים הארוכים שפונים דרומה ויורדים לבריקסן, עם הרבה שמש. הדרך חזרה ארוכה, אז כדאי להתחיל לחזור מוקדם."]
+];
+let rtSel=0;
+$("rt").innerHTML=RT.map((r,i)=>'<button class="btn" type="button" data-r="'+i+'" aria-pressed="'+(i?"false":"true")+'">'+esc(r[0])+"</button>").join("");
+const sk=$("skimap");
+function drawSki(){const W=sk.clientWidth,H=sk.clientHeight;if(!W)return;
+ const P=k=>[W-(NODES[k][0]*(W-60)+30),NODES[k][1]*(H-50)+20],path=RT[rtSel][1],small=W<520;let a="";
+ const onPath=(u,v)=>path.some((k,i)=>i&&((path[i-1]===u&&k===v)||(path[i-1]===v&&k===u)));
+ EDGES.forEach(([u,v])=>{const [x1,y1]=P(u),[x2,y2]=P(v),on=onPath(u,v);a+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(on?"var(--red)":"var(--line)")+'" stroke-width="'+(on?7:4)+'" stroke-linecap="round"/>'});
+ Object.keys(NODES).forEach(k=>{const [x,y]=P(k),on=path.includes(k),isH=k==="hotel";
+  a+=isH?'<rect x="'+(x-11)+'" y="'+(y-11)+'" width="22" height="22" rx="5" fill="var(--ink)"/>':'<circle cx="'+x+'" cy="'+y+'" r="'+(on?10:7)+'" fill="'+(on?"var(--red)":"var(--bg)")+'" stroke="'+(on?"var(--red)":"var(--mute)")+'" stroke-width="3"/>';
+  a+='<text x="'+x+'" y="'+(y-16)+'" text-anchor="middle" font-size="'+(small?12:14)+'" font-weight="'+(on?700:400)+'" fill="var(--ink)" style="paint-order:stroke;stroke:var(--card);stroke-width:4px" font-family="Heebo,sans-serif">'+esc(NODES[k][2])+"</text>"});
+ sk.innerHTML=a;$("rtxt").textContent=RT[rtSel][2]}
+const roSki=new ResizeObserver(drawSki);roSki.observe(sk);
+$("rt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rtSel=+b.dataset.r;$("rt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawSki()});
+/* live weather (Open-Meteo) */
+const WLOC={vil:[47.528,12.251,"",0],mtn:[47.512,12.245,"&elevation=1650",1],muc:[48.137,11.575,"",0],cgn:[50.938,6.96,"",0]};
+const WMO={0:"בהיר",1:"בהיר ברובו",2:"מעונן חלקית",3:"מעונן",45:"ערפל",48:"ערפל קופא",51:"טפטוף קל",53:"טפטוף",55:"טפטוף חזק",56:"טפטוף קופא",57:"טפטוף קופא",61:"גשם קל",63:"גשם",65:"גשם חזק",66:"גשם קופא",67:"גשם קופא",71:"שלג קל",73:"שלג",75:"שלג כבד",77:"גרגרי שלג",80:"ממטרים קלים",81:"ממטרים",82:"ממטרים חזקים",85:"ממטרי שלג",86:"ממטרי שלג כבדים",95:"סופת רעמים",96:"סופת רעמים וברד",99:"סופת רעמים וברד"};
+const DOW=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+const wCache={};
+function wMsg(t){$("wLive").innerHTML='<p class="mute" style="margin:0">'+esc(t)+"</p>"}
+function renderW(j){const d=j&&j.daily;if(!d||!d.time||!d.time.length){wMsg("אין נתונים כרגע.");return}
+ $("wLive").innerHTML=d.time.map((ds,i)=>{const p=ds.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),trip=ds>="2026-12-24"&&ds<="2027-01-04";
+  const sn=+d.snowfall_sum[i]||0,pr=d.precipitation_probability_max?d.precipitation_probability_max[i]:null;
+  return '<div class="wrow'+(trip?" trip":"")+'"><b>'+DOW[dt.getDay()]+" "+(+p[2])+"."+(+p[1])+"</b><span>"+esc(WMO[d.weather_code[i]]||"")+(sn>=.5?' <span style="color:var(--red)">· שלג '+Math.round(sn)+' ס"מ</span>':pr!=null&&pr>=40?' <span class="mute">· '+pr+"% משקעים</span>":"")+'</span><span class="tt">'+Math.round(d.temperature_2m_max[i])+"° / "+Math.round(d.temperature_2m_min[i])+"°</span></div>"}).join("")+'<p class="mute" style="font-size:13px;margin:6px 0 0">Open-Meteo · עודכן '+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+'. שורות מודגשות = ימי הטיול.</p>'}
+async function loadW(){const k=$("wLoc").querySelector("input:checked").value,L=WLOC[k];
+ if(wCache[k]&&Date.now()-wCache[k].t<18e5){renderW(wCache[k].j);return}
+ wMsg("טוען תחזית…");
+ try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=16");
+  if(!r.ok)throw 0;const j=await r.json();wCache[k]={t:Date.now(),j};if($("wLoc").querySelector("input:checked").value===k)renderW(j)}
+ catch(e){wMsg("התחזית לא נטענה. בדקו קליטה ונסו שוב.")}}
+$("wLoc").addEventListener("change",loadW);loadW();setInterval(loadW,18e5);
+
+/* live trains (DBF / DB IRIS) */
+const TRS=[["mo","München Ost","M%C3%BCnchen%20Ost",/Kufstein|Innsbruck|Salzburg|Rosenheim/,"25.12: RB 54 לקופשטיין"],["kuf","Kufstein","Kufstein",/München|Muenchen|Rosenheim/,"30.12: RB 54 למינכן"],["mh","München Hbf","M%C3%BCnchen%20Hbf",/Köln|Koeln/,"31.12: ICE 514 לקלן, 15:28"],["kh","Köln Hbf","K%C3%B6ln%20Hbf",/Frankfurt\(M\) Flughafen|Frankfurt\(Main\) Flughafen|Flughafen/,"4.1: ICE לשדה התעופה, 06:55"]];
+function trDefault(){const t=todayStr;return t==="2026-12-25"?"mo":t==="2026-12-30"?"kuf":t==="2026-12-31"?"mh":t>="2027-01-01"&&t<="2027-01-04"?"kh":"mh"}
+$("trSt").innerHTML=TRS.map(x=>'<label><input type="radio" name="trs" value="'+x[0]+'"'+(x[0]===trDefault()?" checked":"")+"><span>"+esc(x[1])+"</span></label>").join("");
+async function loadTr(){const k=$("trSt").querySelector("input:checked").value,S=TRS.find(x=>x[0]===k);
+ $("trOut").innerHTML='<p class="mute" style="margin:0">טוען…</p>';
+ try{const r=await fetch("https://dbf.finalrewind.org/"+S[2]+".json?version=3");if(!r.ok)throw 0;const j=await r.json();
+  const list=(j.departures||[]).filter(d=>d.scheduledDeparture&&(S[3].test(d.destination||"")||(d.route||[]).some(x=>S[3].test(x.name||""))||(d.via||[]).some(x=>S[3].test(x)))).slice(0,6);
+  $("trOut").innerHTML='<p class="mute" style="font-size:13px;margin:0 0 4px">'+esc(S[4])+"</p>"+(list.length?list.map(d=>{const dl=+d.delayDeparture||0,c=+d.isCancelled;
+   return '<div style="display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)"><b style="font-family:\'Secular One\',sans-serif;font-size:20px;color:var(--red)">'+esc(d.scheduledDeparture)+"</b><span>"+esc(d.train||"")+" ל"+esc(d.destination||"")+(d.platform?' <span class="mute">· רציף '+esc(d.platform)+"</span>":"")+'</span><b style="white-space:nowrap;color:'+(c||dl>=5?"var(--red)":"var(--ok)")+'">'+(c?"בוטלה":dl>0?"+"+dl+" דק'":d.missingRealtime?"—":"בזמן")+"</b></div>"}).join(""):'<p style="margin:6px 0 0">אין כרגע יציאות רלוונטיות בשעות הקרובות.</p>')+'<p class="mute" style="font-size:13px;margin:6px 0 0">נתוני זמן אמת של DB, לשעות הקרובות בלבד. עודכן '+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+"</p>"}
+ catch(e){$("trOut").innerHTML='<p style="margin:0">הנתונים לא נטענו. בדקו קליטה, או פתחו את DB Navigator.</p>'}}
+$("trSt").addEventListener("change",loadTr);loadTr();setInterval(()=>{if(!document.hidden)loadTr()},12e4);
+
+/* ---------- money ---------- */
+const CATS=["אוכל","תחבורה","סקי","לינה","בילויים","קניות","אחר"];
+$("x-cat").innerHTML=CATS.map(c=>"<option>"+esc(c)+"</option>").join("");
+const inTrip=todayStr>="2026-12-24"&&todayStr<="2027-01-04";
+$("x-date").value=inTrip?todayStr:"2026-12-24";
+let names=["ז'וזה","בת הזוג"],exps=[];
+function seg(){const w=$("x-who").querySelector("input:checked")?.value||"0",s=$("x-split").querySelector("input:checked")?.value||"half";
+ $("x-who").innerHTML=names.map((n,i)=>'<label><input type="radio" name="who" value="'+i+'"'+(String(i)===w?" checked":"")+"><span>"+esc(n)+"</span></label>").join("");
+ $("x-split").innerHTML=[["half","חצי-חצי"],["0","רק "+names[0]],["1","רק "+names[1]]].map(o=>'<label><input type="radio" name="split" value="'+o[0]+'"'+(o[0]===s?" checked":"")+"><span>"+esc(o[1])+"</span></label>").join("");
+ $("n0").value=names[0];$("n1").value=names[1]}
+seg();
+const rateEl=$("rate");rateEl.value=LS("trip-rate")||"";
+rateEl.addEventListener("input",()=>{LS("trip-rate",rateEl.value);renderMoney()});
+const fmt=v=>"€"+(Math.round(v*100)/100).toLocaleString("he-IL",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+function renderMoney(){
+ const list=exps.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+ let tot=0;const paid=[0,0],owes=[0,0],byCat={};
+ list.forEach(x=>{const a=+x.amount||0;tot+=a;paid[x.who===1?1:0]+=a;byCat[x.cat]=(byCat[x.cat]||0)+a;
+  if(x.split==="0")owes[0]+=a;else if(x.split==="1")owes[1]+=a;else{owes[0]+=a/2;owes[1]+=a/2}});
+ $("tot").textContent=fmt(tot);
+ const r=parseFloat(String(rateEl.value).replace(",","."));
+ const days=new Set(list.map(x=>x.date)).size;
+ $("totSub").textContent=list.length?(list.length+" הוצאות"+(days?" · ממוצע "+fmt(tot/days)+" ליום עם הוצאות":"")+(r>0?" · כ-₪"+Math.round(tot*r).toLocaleString("he-IL"):"")):"";
+ const bal=paid[0]-owes[0];
+ $("owe").innerHTML=!list.length?"":Math.abs(bal)<.01?"אתם מאוזנים. אף אחד לא חייב לשני.":esc(bal>0?names[1]:names[0])+" חייב/ת ל"+esc(bal>0?names[0]:names[1])+" <b>"+fmt(Math.abs(bal))+"</b>";
+ const mx=Math.max(1,...Object.values(byCat));
+ $("cats").innerHTML=CATS.filter(c=>byCat[c]).sort((a,b)=>byCat[b]-byCat[a]).map(c=>'<div class="bar"><span>'+esc(c)+'</span><i style="width:'+(byCat[c]/mx*100)+'%"></i><em>'+fmt(byCat[c])+"</em></div>").join("")||'<div class="empty">אין עדיין הוצאות.</div>';
+ $("xlist").innerHTML=list.length?list.map(x=>{const p=(x.date||"").split("-");const who=names[x.who===1?1:0];const sp=x.split==="half"?"חצי-חצי":"על "+names[x.split==="1"?1:0];
+  return "<li><div><b>"+esc(x.note||x.cat)+"</b><small>"+esc(x.cat)+" · "+(p[2]?(+p[2])+"."+(+p[1]):"")+" · שילם/ה "+esc(who)+" · "+esc(sp)+'</small></div><span class="a">'+fmt(+x.amount||0)+'</span><button class="btn del" type="button" data-id="'+esc(x.id)+'">מחיקה</button></li>'}).join(""):'<li class="empty" style="display:block">ההוצאה הראשונה שתוסיפו תופיע כאן.</li>';
+}
+function setStatus(t,ok){$("sync").textContent=t;$("sync").classList.toggle("ok",!!ok)}
+renderMoney();
+let gotServer=false;
+const tmo=setTimeout(()=>{if(!gotServer)setStatus("אין קליטה כרגע. מה שתוסיפו יישמר ויסונכרן כשהקליטה תחזור.")},8000);
+onSnapshot(collection(db,"expenses"),{includeMetadataChanges:true},snap=>{
+ exps=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+ if(!snap.metadata.fromCache){gotServer=true;clearTimeout(tmo)}
+ setStatus(snap.metadata.hasPendingWrites?"נשמר בטלפון. יסונכרן כשתהיה קליטה.":gotServer?"מסונכרן בין הטלפונים שלכם ✓":"אין קליטה כרגע. מוצגות ההוצאות האחרונות שנשמרו.",gotServer&&!snap.metadata.hasPendingWrites);
+ renderMoney()},err=>{setStatus("אין גישה לנתונים. נסו לצאת ולהיכנס שוב.")});
+onSnapshot(doc(db,"meta","settings"),s=>{if(s.exists()){const n=s.data().names;if(Array.isArray(n)&&n.length===2){names=n.map(String);seg();renderMoney()}}},()=>{});
+onSnapshot(doc(db,"meta","todo"),s=>{if(s.exists()&&s.data().done){done=s.data().done;renderTodo()}},()=>{});
+$("xform").addEventListener("submit",e=>{e.preventDefault();
+ const amt=parseFloat(String($("x-amt").value).replace(",","."));
+ if(!(amt>0)){$("x-amt").focus();setStatus("הסכום חייב להיות גדול מאפס.");return}
+ const x={amount:Math.round(amt*100)/100,cat:$("x-cat").value,date:$("x-date").value||todayStr,who:+($("x-who").querySelector("input:checked")?.value||0),split:$("x-split").querySelector("input:checked")?.value||"half",note:$("x-note").value.trim().slice(0,80),ts:Date.now()};
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ setDoc(doc(db,"expenses",id),x).catch(()=>setStatus("השמירה נכשלה. נסו שוב."));
+ $("x-amt").value="";$("x-note").value="";$("x-amt").blur()});
+$("xlist").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;
+ if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="בטוח?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="מחיקה"}},3000);return}
+ deleteDoc(doc(db,"expenses",b.dataset.id)).catch(()=>setStatus("המחיקה נכשלה."))});
+async function saveNames(){const n=[$("n0").value.trim()||"ז'וזה",$("n1").value.trim()||"בת הזוג"];if(n[0]===names[0]&&n[1]===names[1])return;names=n;seg();renderMoney();
+ setDoc(doc(db,"meta","settings"),{names:n}).catch(()=>{})}
+$("n0").addEventListener("change",saveNames);$("n1").addEventListener("change",saveNames);
+
+}
+</script>
+</body>
+</html>
