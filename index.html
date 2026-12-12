@@ -790,7 +790,7 @@ $("n0").addEventListener("change",saveNames);$("n1").addEventListener("change",s
 
 /* ---------- snow bar (SkiWelt live) ---------- */
 function renderSnow(d,stale){if(!d){$("snowbar").innerHTML='<span class="sm">מצב השלג לא זמין כרגע.</span>';return}
- const c=(v,l)=>v?'<span class="sc"><b><bdi dir="ltr">'+esc(v)+"</bdi></b>"+esc(l)+"</span>":"";
+ const c=(v,l)=>v?'<span class="sc"><b><bdi>'+esc(v)+"</bdi></b>"+esc(l)+"</span>":"";
  $("snowbar").innerHTML=c(d.berg,"שלג בהר")+c(d.tal,"בעמק")+(d.po?c(d.po+"/"+d.pt,"מסלולים פתוחים"):"")+(d.so?c(d.so+"/"+d.st,"בשפאו"):"")+(d.lifts?c(d.lifts,"מעליות"):"")+c(d.temp,"")+'<span class="sm">SkiWelt · '+(stale?"נשמר ":"")+esc(d.at)+' · <a href="#ski">למפה</a></span>'}
 async function loadSnow(){let cached=null;try{cached=JSON.parse(localStorage.getItem("snow")||"null")}catch(e){}
  if(cached)renderSnow(cached,true);
