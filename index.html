@@ -680,7 +680,7 @@ function drawRoute2(){$("rtxt").textContent=RT[rtSel][2];if(!gmap)return;const L
  L.polyline(ll,{color:"#d01f2a",weight:5,opacity:.85,dashArray:"10 8"}).addTo(rtLayer);
  const seen=[];path.forEach(k=>{if(seen.includes(k))return;seen.push(k);const P=PTS[k],n=P[3]?"⌂":String(seen.length-1);
   L.marker([P[0],P[1]],{icon:L.divIcon({className:"",html:'<div class="wp'+(P[3]?" h":"")+'">'+n+"</div>",iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(P[2],{direction:"top",offset:[0,-12]}).addTo(rtLayer)});
- gmap.fitBounds(L.latLngBounds(ll).pad(.25),{maxZoom:14})}
+ gmap.invalidateSize();gmap.fitBounds(L.latLngBounds(ll).pad(.2),{maxZoom:14,animate:false})}
 function initMap(){if(gmap||!window.L||$("geoWrap").hidden)return;const L=window.L;
  gmap=L.map("gmap",{zoomControl:true,attributionControl:true}).setView([47.485,12.24],12);
  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opentopomap.org">OpenTopoMap</a>'}).addTo(gmap);
@@ -790,7 +790,7 @@ $("n0").addEventListener("change",saveNames);$("n1").addEventListener("change",s
 
 /* ---------- snow bar (SkiWelt live) ---------- */
 function renderSnow(d,stale){if(!d){$("snowbar").innerHTML='<span class="sm">מצב השלג לא זמין כרגע.</span>';return}
- const c=(v,l)=>v?'<span class="sc"><b>'+esc(v)+"</b>"+esc(l)+"</span>":"";
+ const c=(v,l)=>v?'<span class="sc"><b><bdi dir="ltr">'+esc(v)+"</bdi></b>"+esc(l)+"</span>":"";
  $("snowbar").innerHTML=c(d.berg,"שלג בהר")+c(d.tal,"בעמק")+(d.po?c(d.po+"/"+d.pt,"מסלולים פתוחים"):"")+(d.so?c(d.so+"/"+d.st,"בשפאו"):"")+(d.lifts?c(d.lifts,"מעליות"):"")+c(d.temp,"")+'<span class="sm">SkiWelt · '+(stale?"נשמר ":"")+esc(d.at)+' · <a href="#ski">למפה</a></span>'}
 async function loadSnow(){let cached=null;try{cached=JSON.parse(localStorage.getItem("snow")||"null")}catch(e){}
  if(cached)renderSnow(cached,true);
