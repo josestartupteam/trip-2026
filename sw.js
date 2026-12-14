@@ -3,7 +3,7 @@ const SHELL=["./","./index.html","./manifest.webmanifest","./icon-192.png","./ic
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![V,TILES,DATA].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const isTile=u=>/tile\.opentopomap\.org|tiles\.opensnowmap\.org/.test(u.hostname);
-const isLib=u=>/gstatic\.com$|cdnjs\.cloudflare\.com$|fonts\.googleapis\.com$|fonts\.gstatic\.com$/.test(u.hostname)&&!/firestore|identitytoolkit|securetoken/.test(u.href);
+const isLib=u=>/gstatic\.com$|cdnjs\.cloudflare\.com$|fonts\.googleapis\.com$|fonts\.gstatic\.com$/.test(u.hostname);
 const isData=u=>/api\.open-meteo\.com|skimap\.skiwelt\.at|dbf\.finalrewind\.org|api\.frankfurter\.dev/.test(u.hostname);
 async function trimTiles(){const c=await caches.open(TILES),k=await c.keys();if(k.length>1500)for(const r of k.slice(0,k.length-1500))await c.delete(r)}
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
