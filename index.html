@@ -152,10 +152,10 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
 </style>
 <nav class="tabs" aria-label="חלקי המלווה">
  <a href="#today" data-v="today">היום</a>
+ <a href="#money" data-v="money">הוצאות</a>
  <a href="#plan" data-v="plan">תוכנית</a>
  <a href="#tasks" data-v="tasks">משימות וציוד <span id="tasksN" class="tn"></span></a>
  <a href="#ski" data-v="ski">סקי ותחזית</a>
- <a href="#money" data-v="money">הוצאות</a>
  <a href="#bus" data-v="bus">אוטובוסים</a>
  <a href="#food" data-v="food">מסעדות</a>
  <a href="#nye" data-v="nye">סילבסטר בקלן</a>
@@ -636,6 +636,15 @@ td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-heigh
 </section>
 </main>
 
+<style>
+.fab{position:fixed;z-index:40;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;font:700 18px Heebo,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(125,18,25,.35)}
+.fab b{font-size:28px;line-height:1;font-weight:400}
+body.locked .fab,body.onmoney .fab{display:none}
+body:not(.locked) footer{padding-bottom:90px}
+.xflash{animation:xf 1.2s ease}
+@keyframes xf{0%{box-shadow:0 0 0 0 rgba(208,31,42,.6)}100%{box-shadow:0 0 0 14px rgba(208,31,42,0)}}
+</style>
+<a href="#add" class="fab" id="fab" aria-label="הוספת הוצאה"><b>+</b>הוצאה</a>
 <footer class="band" style="font-size:13px;color:var(--mute)"><div class="wrap"><button class="btn" type="button" id="logout" style="float:left;margin-inline-start:12px">יציאה</button>כדאי לבדוק זמני רכבות ואוטובוסים ביום עצמו באפליקציות DB ו-VVT. העמוד נעול בסיסמה. אין בו מספרי הזמנה, מחירים או מסמכים. את הכרטיסים פותחים באפליקציות של אל על ו-DB.</div></footer>
 
 <script type="module">
@@ -757,10 +766,15 @@ const roRoute=new ResizeObserver(drawRoute);roRoute.observe(svg);
 
 /* ---------- tabs ---------- */
 const VIEWS=["today","plan","tasks","ski","money","bus","food","nye","sos"];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"today";
+function route(){const h=location.hash.slice(1),add=h==="add",v=add?"money":VIEWS.includes(h)?h:"today";
+ document.body.classList.toggle("onmoney",v==="money");
+ if(add){const n=new Date();$("x-date").value=n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate());history.replaceState(null,"","#money")}
  VIEWS.forEach(n=>$("v-"+n).classList.toggle("on",n===v));
  document.querySelectorAll(".tabs a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- if(v==="ski")setTimeout(()=>window.__initMap&&window.__initMap(),0)}
+ if(v==="ski")setTimeout(()=>window.__initMap&&window.__initMap(),0);
+ if(add)quickAdd()}
+function quickAdd(){const f=$("xform"),pn=f.closest(".panel");$("x-amt").focus({preventScroll:true});f.scrollIntoView({block:"center"});pn.classList.remove("xflash");void pn.offsetWidth;pn.classList.add("xflash")}
+$("fab").addEventListener("click",e=>{e.preventDefault();history.pushState(null,"","#add");route()});
 addEventListener("hashchange",route);route();
 
 /* ---------- plan ---------- */
