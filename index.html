@@ -152,13 +152,13 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
 </style>
 <nav class="tabs" aria-label="חלקי המלווה">
  <a href="#today" data-v="today">היום</a>
+ <a href="#tomorrow" data-v="tomorrow">מחר</a>
  <a href="#money" data-v="money">הוצאות</a>
  <a href="#plan" data-v="plan">תוכנית</a>
- <a href="#tasks" data-v="tasks">משימות וציוד <span id="tasksN" class="tn"></span></a>
  <a href="#ski" data-v="ski">סקי ותחזית</a>
  <a href="#bus" data-v="bus">אוטובוסים</a>
  <a href="#food" data-v="food">מסעדות</a>
- <a href="#nye" data-v="nye">סילבסטר בקלן</a>
+ <a href="#tasks" data-v="tasks">משימות וציוד<span id="tasksN" hidden></span></a>
  <a href="#sos" data-v="sos" class="sosT">חירום</a>
 </nav>
 
@@ -215,6 +215,20 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
 .inst{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:15px}
 .inst.on{display:block}
 </style>
+<section class="view band" id="v-tomorrow">
+ <div class="wrap">
+  <p class="tdate" id="tmDate"></p>
+  <h2 class="vh" id="tmTitle"></h2>
+  <p class="lead" id="tmSub" style="margin:0"></p>
+  <div class="tgrid">
+   <div class="panel"><h3>התוכנית למחר</h3><ol class="tl" id="tmList" style="margin:0"></ol><p class="mute" id="tmTip" style="font-size:14px;margin:8px 0 0"></p></div>
+   <div class="panel"><h3 id="tmWH">התחזית למחר</h3><div id="tmW"><p class="mute" style="margin:0">טוען…</p></div></div>
+   <div class="panel" id="tmSkiP"><h3>המסלול של מחר</h3><div id="tmSki"></div></div>
+   <div class="panel"><h3>תחבורה מחר</h3><div id="tmGo"></div></div>
+   <div class="panel"><h3>להכין מהערב</h3><ul class="links" id="tmPrep" style="margin:0"></ul></div>
+  </div>
+ </div>
+</section>
 <section class="view band" id="v-today">
  <div class="wrap">
   <p class="tdate" id="tdDate"></p>
@@ -225,7 +239,7 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
    <div class="panel"><h3 id="tdWH">מזג האוויר</h3><div id="tdW"><p class="mute" style="margin:0">טוען…</p></div></div>
    <div class="panel" id="tdSkiP"><h3 id="tdSkiH">המסלול של היום</h3><div id="tdSki"></div></div>
    <div class="panel"><h3>תחבורה</h3><div id="tdGo"></div></div>
-   <div class="panel"><h3>לא לשכוח</h3><div id="tdTasks"></div></div>
+   <div hidden><div id="tdTasks"></div></div>
   </div>
   <div class="inst" id="inst"></div>
  </div>
@@ -242,7 +256,7 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
     <div class="tip" id="dTip" hidden></div>
    </div>
    <aside>
-    <a class="tsum" href="#tasks" id="tsum"></a>
+    <div hidden id="tsum"></div>
     <div class="panel" style="margin-bottom:22px" aria-live="polite">
      <h3>רכבות בזמן אמת</h3>
      <div class="seg" id="trSt" style="margin-bottom:8px"></div>
@@ -542,32 +556,7 @@ td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-heigh
 .night li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .night time{font-family:"Secular One",sans-serif;font-size:20px;color:var(--red);white-space:nowrap}
 </style>
-<section class="view band" id="v-nye">
- <div class="wrap">
-  <h2 class="vh">סילבסטר בקלן</h2>
-  <p class="lead">ההמלצה: גשר Severinsbrücke. יש ממנו נוף לריין ולבנייני ה-Kranhäuser, והוא פחות צפוף מגשר הוהנצולרן. אין זיקוקים רשמיים של העירייה; כל הזיקוקים הם של אנשים פרטיים, לאורך כל הנהר.</p>
-  <div class="two">
-   <div>
-    <h3 style="font-size:24px">נקודות תצפית</h3>
-    <div class="spots" id="spots"></div>
-   </div>
-   <div>
-    <div class="panel">
-     <h3>הערב שלכם</h3>
-     <ol class="night">
-      <li><time>20:05</time><div>ICE 514 מגיעה ל-Köln Hbf</div></li>
-      <li><time>20:45</time><div>מורידים מזוודות בדירה</div></li>
-      <li><time>21:15</time><div>ארוחת ערב, רק עם הזמנה מראש. בערב הזה הרבה מסעדות מגישות תפריט קבוע</div></li>
-      <li><time>23:15</time><div>יוצאים לגשר. לכו ברגל או בתחבורה הציבורית, בלי רכב</div></li>
-      <li><time>00:00</time><div>זיקוקים מעל הריין</div></li>
-     </ol>
-    </div>
-    <div class="tip"><b>הכללים השנה:</b> מ-18:00 עד 05:00 אסור להחזיק ולהדליק זיקוקים באלטשטאדט, על גדות הריין ועל הגשרים Hohenzollern, Deutzer ו-Severin. בתוך טבעת הרינגים אסורים קולנים כל היום, וסביב הקתדרלה אסור אפילו להחזיק זיקוקים. ה-Rheinboulevard ומדרגות הריין סגורים. קחו בגדים חמים.</div>
-    <p class="mute" style="font-size:14px">מקורות: <a href="https://www.koeln.de/silvester/silvester-koeln-feuerwerk-ausblick/">koeln.de</a> · <a href="https://koeln.mitvergnuegen.com/2025/silvester-feuerwerk-gucken/">Mit Vergnügen Köln</a> · <a href="https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/stadt-koeln-erweitert-feuerwerksverbotszonen-zum-jahreswechsel">עיריית קלן</a></p>
-   </div>
-  </div>
- </div>
-</section>
+
 <!-- ============ EXPENSE OVERVIEW ============ -->
 <style>
 .ovw{position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -804,7 +793,7 @@ function drawRoute(){
 const roRoute=new ResizeObserver(drawRoute);roRoute.observe(svg);
 
 /* ---------- tabs ---------- */
-const VIEWS=["today","plan","tasks","ski","money","bus","food","nye","sos"];
+const VIEWS=["today","tomorrow","money","plan","ski","bus","food","tasks","sos"];
 function route(){const h=location.hash.slice(1),add=h==="add",v=add?"money":VIEWS.includes(h)?h:"today";
  document.body.classList.toggle("onmoney",v==="money");
  if(add){const n=new Date();$("x-date").value=n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate());history.replaceState(null,"","#money")}
@@ -851,7 +840,6 @@ $("ffil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 renderFood();
 
 /* ---------- nye ---------- */
-$("spots").innerHTML=SPOTS.map((s,i)=>'<div class="spot'+(s[2]?" pick":"")+'"><span class="n">'+(i+1)+"</span><div><b>"+esc(s[0])+(s[2]?' <span style="color:var(--red);font-size:14px">· ההמלצה</span>':"")+"</b><p>"+esc(s[1])+"</p></div></div>").join("");
 
 /* ---------- ski ---------- */
 /* ---------- ski maps ---------- */
@@ -1209,6 +1197,38 @@ async function exportXlsx(){const st=$("xlsSt");if(!exps.length){st.textContent=
  try{if(ios&&navigator.canShare){const f=new File([blob],fname,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fname});st.textContent="הקובץ מוכן ✓";return}}}catch(e){if(e&&e.name==="AbortError"){st.textContent="";return}}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent="הקובץ ירד ✓ ("+L.length+" הוצאות)"}
 $("xlsBtn").addEventListener("click",exportXlsx);$("xlsBtn2").addEventListener("click",()=>{exportXlsx().then(()=>{const t=$("xlsSt").textContent;if(t)$("xlsBtn2").textContent=t.includes("✓")?"ירד ✓":"אקסל"})});
+
+/* ---------- tomorrow ---------- */
+const tmStr=(()=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())})();
+const dayTypeOf=ds=>{const p=ds.split("-");return new Date(+p[0],+p[1]-1,+p[2]).getDay()===0||HOLS.includes(ds)||ds==="2026-12-27"?"HOL":"WD"};
+const TRAINS={"2026-12-24":"S8 משדה התעופה ל-München Ost, כל 20 דקות","2026-12-25":"RB 54 מ-München Ost לקופשטיין, כ-10:50, ואז אוטובוס 866 לשפאו","2026-12-30":"אוטובוס 866 לקופשטיין 12:20, ואז RB 54 למינכן 13:02 או 14:02","2026-12-31":"ICE 514 מ-München Hbf ב-15:28 לקלן","2027-01-04":"ICE מ-Köln Hbf ב-06:55 לשדה התעופה פרנקפורט"};
+function renderTomorrow(){const x=DAYS.find(d=>d.d===tmStr);$("tmDate").textContent=fmtD(tmStr);
+ if(!x){$("tmTitle").textContent=tmStr<"2026-12-24"?"עוד לא בטיול":"הטיול מאחוריכם";$("tmSub").textContent="";$("tmList").innerHTML="";$("tmTip").textContent="";$("tmSkiP").hidden=true;$("tmGo").innerHTML='<p class="mute" style="margin:0">—</p>';$("tmPrep").innerHTML="";return}
+ const n=DAYS.indexOf(x);$("tmTitle").textContent=x.t;$("tmSub").textContent="יום "+(n+1)+" מתוך 12 · "+T(x.s);
+ $("tmList").innerHTML=x.i.map(r=>'<li><time>'+esc(r[0])+"</time><div><b>"+esc(r[1])+"</b>"+(r[2]?"<span>"+esc(r[2])+"</span>":"")+"</div></li>").join("");$("tmTip").textContent=x.tip?T(x.tip):"";
+ const si=SKIDAYS.indexOf(tmStr);
+ if(si<0)$("tmSkiP").hidden=true;else{$("tmSkiP").hidden=false;const lf=(SNOW&&SNOW.lf)||{},st=k=>{const t=Object.keys(lf).find(z=>z.includes(k));return t?lf[t]:null};
+  $("tmSki").innerHTML='<p style="margin:0"><b>'+esc(RT[si][0])+"</b>: "+esc(RT[si][2])+'</p><div class="lifts">'+LIFTS[si].map(k=>{const s=st(k);return '<span class="'+(s==="open"?"on":s?"off":"")+'">'+esc(k)+(s==="open"?" ✓":s?" · סגור":"")+"</span>"}).join("")+'</div><p class="mute" style="font-size:14px;margin:0">מצב המעליות הוא של עכשיו. מחר בבוקר הוא יתעדכן במסך "היום". רכבל Brandstadl פועל מ-08:00 עד 16:00. <a href="#ski">למפה</a></p>'}
+ let g="";const dt=dayTypeOf(tmStr),inSch=tmStr>="2026-12-25"&&tmStr<="2026-12-30",toM=t=>+t.slice(0,2)*60+ +t.slice(3);
+ if(TRAINS[tmStr])g+='<p style="margin:0 0 8px"><b>רכבת מחר:</b> '+esc(TRAINS[tmStr])+"</p>";
+ if(inSch){const first=w=>BUSES[dt].filter(b=>b.w===w&&toM(b.t)>=toM("08:00")).slice(0,3),last=w=>{const a=BUSES[dt].filter(b=>b.w===w);return a.length?a[a.length-1].t:""};
+  g+='<p style="margin:0 0 4px"><b>אוטובוסים מ-Scheffau Bergbahnen</b> <span class="mute">(לוח '+(dt==="HOL"?"חג/ראשון":"חול")+")</span></p>"+[["W","לסול"],["E","לאלמאו"]].map(([w,l])=>'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)"><span style="min-width:4.5em">'+l+":</span>"+first(w).map(b=>'<b style="font-family:\'Secular One\',sans-serif;font-size:20px;color:var(--red)">'+b.t+"</b>").join(" ")+'<span class="mute" style="font-size:14px">· אחרון '+last(w)+"</span></div>").join("")}
+ if(!g)g='<p style="margin:0">בקלן: חשמליות ואוטובוסים של KVB. הדויטשלנד-טיקט תקף בכולם.</p>';$("tmGo").innerHTML=g;
+ const P=[];if(TRAINS[tmStr]){P.push("לארוז את התיקים מהערב");P.push('כרטיסי הרכבת פתוחים בטלפון (תוכנית › הכרטיסים שלכם)');P.push("בבוקר: לבדוק עיכובים ב'רכבות בזמן אמת'")}
+ if(tmStr==="2027-01-04")P.unshift("השכמה מוקדמת: הרכבת יוצאת ב-06:55. כדאי לכוון שעון לפחות לשעה לפני");
+ if(si>=0){P.push("מעילים, כפפות, קסדות ומשקפי סקי במקום אחד");P.push("כרטיס הסקי בכיס של המעיל");P.push("טלפון ומטען נייד טעונים");P.push("קרם הגנה ושפתון")}
+ if(tmStr==="2026-12-26")P.push("איסוף הציוד המושכר מ-Sporthaus Edinger בבוקר, לפני הרכבל");
+ if(!P.length)P.push("יום רגוע. אין מה להכין מיוחד.");$("tmPrep").innerHTML=P.map(t=>"<li>"+esc(t)+"</li>").join("")}
+async function renderTomorrowW(){const k=locKey(tmStr),ski=SKIDAYS.includes(tmStr);$("tmWH").textContent="התחזית למחר · "+LNAME[k];
+ const get=async key=>{const L=WLOC[key];const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=2");if(!r.ok)throw 0;return r.json()};
+ try{const [a,b]=await Promise.all([get(k),ski?get("mtn"):Promise.resolve(null)]);const d=a.daily,i=d.time.indexOf(tmStr);if(i<0)throw 0;
+  const sn=+d.snowfall_sum[i]||0;
+  let h='<div class="wnow"><b><bdi>'+Math.round(d.temperature_2m_max[i])+'°</bdi></b><div><div style="font-weight:700">'+esc(WMO[d.weather_code[i]]||"")+'</div><div class="mute" style="font-size:14px">מקסימום · מינימום '+Math.round(d.temperature_2m_min[i])+"° · רוח עד "+Math.round(d.wind_speed_10m_max[i])+' קמ"ש</div></div></div><div class="wsub">'+(sn>=.5?'<div class="fd"><b>'+Math.round(sn)+' ס"מ</b><small>שלג טרי צפוי</small></div>':'<div class="fd"><b>'+(d.precipitation_probability_max[i]??0)+'%</b><small>סיכוי למשקעים</small></div>')+'<div class="fd"><b>'+d.sunrise[i].slice(11,16)+'</b><small>זריחה</small></div><div class="fd"><b>'+d.sunset[i].slice(11,16)+"</b><small>שקיעה</small></div>";
+  if(b){const m=b.daily,j=m.time.indexOf(tmStr);if(j>=0){const ms=+m.snowfall_sum[j]||0;h+='<div class="fd"><b><bdi>'+Math.round(m.temperature_2m_max[j])+"° / "+Math.round(m.temperature_2m_min[j])+'°</bdi></b><small>על ההר, '+esc(WMO[m.weather_code[j]]||"")+(ms>=.5?" · "+Math.round(ms)+' ס"מ שלג':"")+"</small></div>"}}
+  $("tmW").innerHTML=h+'</div><p class="mute" style="font-size:13px;margin:8px 0 0">Open-Meteo · '+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</p>"}
+ catch(e){$("tmW").innerHTML='<p class="mute" style="margin:0">התחזית לא נטענה. בדקו קליטה.</p>'}}
+renderTomorrow();renderTomorrowW();const _os=window.__onSnow;window.__onSnow=()=>{_os&&_os();renderTomorrow()};
+setInterval(()=>{if(!document.hidden)renderTomorrowW()},18e5);
 
 }
 </script>
