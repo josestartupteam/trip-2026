@@ -410,7 +410,7 @@ input,select{font:16px Heebo,sans-serif;min-height:44px;padding:8px 10px;border:
 <section class="view band" id="v-money">
  <div class="wrap">
   <h2 class="vh">הוצאות</h2>
-  <p class="lead">רושמים כל הוצאה של שניכם ומסמנים מי שילם. הסיכום מראה כמה הוצאתם בכל קטגוריה ומי חייב למי. ההוצאות מסונכרנות בין הטלפונים של שניכם, וגם בלי קליטה אפשר להוסיף: הן נשלחות כשהקליטה חוזרת.</p>
+  <p class="lead">רושמים כל הוצאה של שניכם ומסמנים מי שילם. הסיכום מראה כמה הוצאתם בכל קטגוריה וכמה כל אחד הוציא. ההוצאות מסונכרנות בין הטלפונים של שניכם, וגם בלי קליטה אפשר להוסיף: הן נשלחות כשהקליטה חוזרת.</p>
   <div class="mgrid">
    <div class="panel">
     <h3>הוצאה חדשה</h3>
@@ -439,7 +439,8 @@ input,select{font:16px Heebo,sans-serif;min-height:44px;padding:8px 10px;border:
     <div class="big" id="tot">€0</div>
     <div class="mute" id="totSub"></div>
     <div class="owe" id="owe"></div>
-    <button class="btn pri" type="button" id="ovOpen" style="margin:4px 0 18px">סקירה מפורטת: גרפים ופילוחים</button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px"><button class="btn pri" type="button" id="ovOpen">סקירה מפורטת: גרפים ופילוחים</button><button class="btn" type="button" id="xlsBtn">ייצוא לאקסל</button></div>
+    <div class="status" id="xlsSt" style="margin:-10px 0 14px"></div>
     <h3 style="font-size:22px">לפי קטגוריה</h3>
     <div class="bars" id="cats"></div>
     <h3 style="font-size:22px;margin-top:22px">כל ההוצאות</h3>
@@ -600,7 +601,7 @@ td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-heigh
 </style>
 <div class="ovw" id="ovw" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
  <div class="wrap" style="max-width:820px">
-  <div class="ovhead"><h2 id="ovT" style="margin:0;font-size:26px">סקירת הוצאות</h2><button class="btn" type="button" id="ovClose">סגירה</button></div>
+  <div class="ovhead"><h2 id="ovT" style="margin:0;font-size:26px">סקירת הוצאות</h2><div style="display:flex;gap:8px"><button class="btn" type="button" id="xlsBtn2">אקסל</button><button class="btn" type="button" id="ovClose">סגירה</button></div></div>
   <div id="ovBody"></div>
  </div>
 </div>
@@ -950,7 +951,7 @@ function renderMoney(){
  const days=new Set(list.map(x=>x.date)).size;
  $("totSub").textContent=list.length?(list.length+" הוצאות"+(days?" · ממוצע "+fmt(tot/days)+" ליום עם הוצאות":"")+(r>0?" · כ-₪"+Math.round(tot*r).toLocaleString("he-IL"):"")):"";
  const bal=paid[0]-owes[0];
- $("owe").innerHTML=!list.length?"":Math.abs(bal)<.01?"אתם מאוזנים. אף אחד לא חייב לשני.":esc(bal>0?names[1]:names[0])+" חייב/ת ל"+esc(bal>0?names[0]:names[1])+" <b>"+fmt(Math.abs(bal))+"</b>"+(r>0?' <span class="mute">(כ-₪'+Math.round(Math.abs(bal)*r).toLocaleString("he-IL")+")</span>":"");
+ $("owe").innerHTML=!list.length?"":'<div class="mute" style="font-size:14px">כמה כל אחד הוציא</div>'+[0,1].map(k=>esc(names[k])+": <b>"+fmt(paid[k])+"</b>"+(r>0?' <span class="mute">(כ-₪'+Math.round(paid[k]*r).toLocaleString("he-IL")+")</span>":"")).join(' <span class="mute">·</span> ');
  const mx=Math.max(1,...Object.values(byCat));
  $("cats").innerHTML=CATS.filter(c=>byCat[c]).sort((a,b)=>byCat[b]-byCat[a]).map(c=>'<div class="bar"><span>'+esc(c)+'</span><i style="width:'+(byCat[c]/mx*100)+'%"></i><em>'+fmt(byCat[c])+"</em></div>").join("")||'<div class="empty">אין עדיין הוצאות.</div>';
  $("xlist").innerHTML=list.length?list.map(x=>{const p=(x.date||"").split("-");const who=names[x.who===1?1:0];const sp=!x.split||x.split==="half"?"":"על "+names[x.split==="1"?1:0];
@@ -1188,6 +1189,26 @@ $("ovOpen").addEventListener("click",()=>{$("ovw").hidden=false;document.body.st
 const ovClose=()=>{$("ovw").hidden=true;document.body.style.overflow="";$("ovOpen").focus()};
 $("ovClose").addEventListener("click",ovClose);addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ovw").hidden)ovClose()});
 const _rm=renderMoney;renderMoney=function(){_rm();renderOv()};
+
+/* ---------- excel export ---------- */
+function loadXLSX(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>res(window.XLSX);sc.onerror=rej;document.head.appendChild(sc)})}
+async function exportXlsx(){const st=$("xlsSt");if(!exps.length){st.textContent="אין עדיין הוצאות לייצוא.";return}
+ st.textContent="מכין קובץ…";let X;try{X=await loadXLSX()}catch(e){st.textContent="צריך קליטה בפעם הראשונה כדי להכין קובץ אקסל.";return}
+ const r=parseFloat(String(rateEl.value).replace(",","."))||FX.rate||0,L=exps.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.ts||0)-(b.ts||0));
+ const rows=L.map(x=>{const d=x.date||"",p=d.split("-"),w=p[2]?["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][new Date(+p[0],+p[1]-1,+p[2]).getDay()]:"";const a=+x.amount||0;
+  const o={"תאריך":p[2]?p[2]+"."+p[1]+"."+p[0]:"","יום":w,"מקום":d?placeOf(d):"","קטגוריה":x.cat||"","פירוט":x.note||"","סכום (€)":a};if(r>0)o["סכום (₪)"]=Math.round(a*r*100)/100;o["שילם/ה"]=names[x.who===1?1:0];return o});
+ const ws=X.utils.json_to_sheet(rows);ws["!cols"]=[{wch:11},{wch:8},{wch:8},{wch:10},{wch:30},{wch:10},{wch:10},{wch:10}];
+ rows.forEach((_,i)=>{["F","G"].forEach(col=>{const k=ws[col+(i+2)];if(k&&k.t==="n")k.z="#,##0.00"})});
+ const tot=L.reduce((a,x)=>a+(+x.amount||0),0),agg=f=>{const m={};L.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+(+x.amount||0)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const S=[["סיכום הוצאות · גרמניה ואוסטריה 24.12.2026–4.1.2027"],[],["סה\"כ (€)",Math.round(tot*100)/100]].concat(r>0?[["סה\"כ (₪)",Math.round(tot*r)],["שער (₪ לאירו)",r]]:[]).concat([["מספר הוצאות",L.length],[],["לפי קטגוריה","€","%"]],agg(x=>x.cat||"אחר").map(e=>[e[0],Math.round(e[1]*100)/100,Math.round(e[1]/tot*1000)/10]),[[],["לפי מקום","€","%"]],agg(x=>x.date?placeOf(x.date):"").map(e=>[e[0],Math.round(e[1]*100)/100,Math.round(e[1]/tot*1000)/10]),[[],["כמה כל אחד הוציא","€","%"]],[0,1].map(k=>{const v=L.filter(x=>(x.who===1?1:0)===k).reduce((a,x)=>a+(+x.amount||0),0);return[names[k],Math.round(v*100)/100,Math.round(v/tot*1000)/10]}),[[],["לפי יום","€"]],agg(x=>x.date||"").sort((a,b)=>a[0].localeCompare(b[0])).map(e=>{const p=e[0].split("-");return[p[2]?(+p[2])+"."+(+p[1])+"."+p[0]:"",Math.round(e[1]*100)/100]}));
+ const ws2=X.utils.aoa_to_sheet(S);ws2["!cols"]=[{wch:24},{wch:12},{wch:8}];
+ const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};X.utils.book_append_sheet(wb,ws2,"סיכום");X.utils.book_append_sheet(wb,ws,"כל ההוצאות");
+ const fname="הוצאות טיול גרמניה אוסטריה "+todayStr+".xlsx";
+ const out=X.write(wb,{bookType:"xlsx",type:"array"}),blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ try{if(ios&&navigator.canShare){const f=new File([blob],fname,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fname});st.textContent="הקובץ מוכן ✓";return}}}catch(e){if(e&&e.name==="AbortError"){st.textContent="";return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent="הקובץ ירד ✓ ("+L.length+" הוצאות)"}
+$("xlsBtn").addEventListener("click",exportXlsx);$("xlsBtn2").addEventListener("click",()=>{exportXlsx().then(()=>{const t=$("xlsSt").textContent;if(t)$("xlsBtn2").textContent=t.includes("✓")?"ירד ✓":"אקסל"})});
 
 }
 </script>
