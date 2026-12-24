@@ -421,7 +421,6 @@ input,select{font:16px Heebo,sans-serif;min-height:44px;padding:8px 10px;border:
       <label class="f">תאריך<input type="date" id="x-date"></label>
      </div>
      <div><div class="mute" style="font-size:14px;margin-bottom:4px">מי שילם</div><div class="seg" id="x-who"></div></div>
-     <div><div class="mute" style="font-size:14px;margin-bottom:4px">על מי זה</div><div class="seg" id="x-split"></div></div>
      <label class="f">פירוט (לא חובה)<input id="x-note" maxlength="80" placeholder="למשל: ארוחת ערב בסול"></label>
      <button class="btn pri" type="submit" id="x-save">שמירה</button>
      <div class="status" id="sync">מתחבר…</div>
@@ -440,6 +439,7 @@ input,select{font:16px Heebo,sans-serif;min-height:44px;padding:8px 10px;border:
     <div class="big" id="tot">€0</div>
     <div class="mute" id="totSub"></div>
     <div class="owe" id="owe"></div>
+    <button class="btn pri" type="button" id="ovOpen" style="margin:4px 0 18px">סקירה מפורטת: גרפים ופילוחים</button>
     <h3 style="font-size:22px">לפי קטגוריה</h3>
     <div class="bars" id="cats"></div>
     <h3 style="font-size:22px;margin-top:22px">כל ההוצאות</h3>
@@ -567,6 +567,44 @@ td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-heigh
   </div>
  </div>
 </section>
+<!-- ============ EXPENSE OVERVIEW ============ -->
+<style>
+.ovw{position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ovw[hidden]{display:none}
+.ovw .wrap{padding-top:14px;padding-bottom:60px}
+.ovhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:16px 0}
+.kpi{padding:14px;border-radius:14px;background:var(--card)}
+.kpi b{display:block;font-family:"Secular One",sans-serif;font-size:30px;font-weight:400;line-height:1.1}
+.kpi small{color:var(--mute);font-size:14px}
+.ovsec{margin-top:26px}
+.ovsec h3{font-size:22px;margin:0 0 4px}
+.ovsec .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(26px,1fr);gap:4px;align-items:end;height:170px;padding-top:8px;border-bottom:1px solid var(--line)}
+.col{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border:0;background:none;padding:0;min-height:44px}
+.col i{display:block;width:72%;max-width:34px;background:var(--red);border-radius:4px 4px 0 0;min-height:2px;opacity:.9}
+.col.zero i{background:var(--line)}
+.col.sel i,.col:hover i{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
+.col.fut i{opacity:.25}
+.collab{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(26px,1fr);gap:4px;margin-top:4px;font-size:12px;color:var(--mute);text-align:center}
+.collab .td{color:var(--red);font-weight:700}
+.ovdet{min-height:3em;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);font-size:15px}
+.hb{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.hb .tr{height:14px;border-radius:4px;background:var(--card);overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--red);border-radius:4px}
+.hb em{font-style:normal;font-weight:700;white-space:nowrap;display:flex;gap:8px;align-items:baseline}
+.hb em small{font-weight:400;color:var(--mute);min-width:2.6em}
+.top5{list-style:none;padding:0;margin:0}
+.top5 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.top5 small{display:block;color:var(--mute);font-size:13px}
+</style>
+<div class="ovw" id="ovw" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+ <div class="wrap" style="max-width:820px">
+  <div class="ovhead"><h2 id="ovT" style="margin:0;font-size:26px">סקירת הוצאות</h2><button class="btn" type="button" id="ovClose">סגירה</button></div>
+  <div id="ovBody"></div>
+ </div>
+</div>
+
 <!-- ============ SOS ============ -->
 <style>
 .sosg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
@@ -891,9 +929,8 @@ $("x-cat").innerHTML=CATS.map(c=>"<option>"+esc(c)+"</option>").join("");
 const inTrip=todayStr>="2026-12-24"&&todayStr<="2027-01-04";
 $("x-date").value=todayStr;
 let names=["ז'וזה","בת הזוג"],exps=[];
-function seg(){const w=$("x-who").querySelector("input:checked")?.value||"0",s=$("x-split").querySelector("input:checked")?.value||"half";
+function seg(){const w=$("x-who").querySelector("input:checked")?.value||"0";
  $("x-who").innerHTML=names.map((n,i)=>'<label><input type="radio" name="who" value="'+i+'"'+(String(i)===w?" checked":"")+"><span>"+esc(n)+"</span></label>").join("");
- $("x-split").innerHTML=[["half","חצי-חצי"],["0","רק "+names[0]],["1","רק "+names[1]]].map(o=>'<label><input type="radio" name="split" value="'+o[0]+'"'+(o[0]===s?" checked":"")+"><span>"+esc(o[1])+"</span></label>").join("");
  $("n0").value=names[0];$("n1").value=names[1]}
 seg();
 let FX={rate:0,date:""};try{FX=JSON.parse(localStorage.getItem("fx")||"null")||FX}catch(e){}
@@ -916,8 +953,8 @@ function renderMoney(){
  $("owe").innerHTML=!list.length?"":Math.abs(bal)<.01?"אתם מאוזנים. אף אחד לא חייב לשני.":esc(bal>0?names[1]:names[0])+" חייב/ת ל"+esc(bal>0?names[0]:names[1])+" <b>"+fmt(Math.abs(bal))+"</b>"+(r>0?' <span class="mute">(כ-₪'+Math.round(Math.abs(bal)*r).toLocaleString("he-IL")+")</span>":"");
  const mx=Math.max(1,...Object.values(byCat));
  $("cats").innerHTML=CATS.filter(c=>byCat[c]).sort((a,b)=>byCat[b]-byCat[a]).map(c=>'<div class="bar"><span>'+esc(c)+'</span><i style="width:'+(byCat[c]/mx*100)+'%"></i><em>'+fmt(byCat[c])+"</em></div>").join("")||'<div class="empty">אין עדיין הוצאות.</div>';
- $("xlist").innerHTML=list.length?list.map(x=>{const p=(x.date||"").split("-");const who=names[x.who===1?1:0];const sp=x.split==="half"?"חצי-חצי":"על "+names[x.split==="1"?1:0];
-  return "<li><div><b>"+esc(x.note||x.cat)+"</b><small>"+esc(x.cat)+" · "+(p[2]?(+p[2])+"."+(+p[1]):"")+" · שילם/ה "+esc(who)+" · "+esc(sp)+'</small></div><span class="a">'+fmt(+x.amount||0)+'</span><button class="btn del" type="button" data-id="'+esc(x.id)+'">מחיקה</button></li>'}).join(""):'<li class="empty" style="display:block">ההוצאה הראשונה שתוסיפו תופיע כאן.</li>';
+ $("xlist").innerHTML=list.length?list.map(x=>{const p=(x.date||"").split("-");const who=names[x.who===1?1:0];const sp=!x.split||x.split==="half"?"":"על "+names[x.split==="1"?1:0];
+  return "<li><div><b>"+esc(x.note||x.cat)+"</b><small>"+esc(x.cat)+" · "+(p[2]?(+p[2])+"."+(+p[1]):"")+" · שילם/ה "+esc(who)+(sp?" · "+esc(sp):"")+'</small></div><span class="a">'+fmt(+x.amount||0)+'</span><button class="btn del" type="button" data-id="'+esc(x.id)+'">מחיקה</button></li>'}).join(""):'<li class="empty" style="display:block">ההוצאה הראשונה שתוסיפו תופיע כאן.</li>';
 }
 function setStatus(t,ok){$("sync").textContent=t;$("sync").classList.toggle("ok",!!ok)}
 renderMoney();
@@ -932,7 +969,7 @@ onSnapshot(doc(db,"meta","settings"),s=>{if(s.exists()){const n=s.data().names;i
 $("xform").addEventListener("submit",e=>{e.preventDefault();
  const amt=parseFloat(String($("x-amt").value).replace(",","."));
  if(!(amt>0)){$("x-amt").focus();setStatus("הסכום חייב להיות גדול מאפס.");return}
- const x={amount:Math.round(amt*100)/100,cat:$("x-cat").value,date:$("x-date").value||todayStr,who:+($("x-who").querySelector("input:checked")?.value||0),split:$("x-split").querySelector("input:checked")?.value||"half",note:$("x-note").value.trim().slice(0,80),ts:Date.now()};
+ const x={amount:Math.round(amt*100)/100,cat:$("x-cat").value,date:$("x-date").value||todayStr,who:+($("x-who").querySelector("input:checked")?.value||0),split:"half",note:$("x-note").value.trim().slice(0,80),ts:Date.now()};
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  setDoc(doc(db,"expenses",id),x).catch(()=>setStatus("השמירה נכשלה. נסו שוב."));
  $("x-amt").value="";$("x-note").value="";$("x-amt").blur()});
@@ -1123,6 +1160,34 @@ $("tilesBtn").addEventListener("click",async()=>{const b=$("tilesBtn"),st=$("til
  for(let z=11;z<=14;z++){for(let x=lon2t(12.14,z);x<=lon2t(12.34,z);x++)for(let y=lat2t(47.53,z);y<=lat2t(47.40,z);y++){urls.push("https://"+"abc"[(x+y)%3]+".tile.opentopomap.org/"+z+"/"+x+"/"+y+".png");urls.push("https://tiles.opensnowmap.org/pistes/"+z+"/"+x+"/"+y+".png")}}
  let n=0,ok=0;const run=async()=>{while(urls.length){const u=urls.shift();try{await fetch(u,{mode:"no-cors"});ok++}catch(e){}n++;st.textContent="שומר "+n+"/"+(n+urls.length)+"…"}};
  await Promise.all([run(),run(),run(),run()]);st.textContent=ok?"נשמרו "+ok+" אריחי מפה. האזור של SkiWelt יוצג גם בלי קליטה, עד זום בינוני.":"השמירה נכשלה. נסו שוב עם קליטה טובה.";b.disabled=false});
+
+/* ---------- expense overview ---------- */
+const TRIPD=[];{const d=new Date(2026,11,24);for(let i=0;i<12;i++){const x=new Date(d);x.setDate(d.getDate()+i);TRIPD.push(x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()))}}
+const placeOf=ds=>ds<"2026-12-25"?"מינכן":ds<="2026-12-29"?"שפאו":ds==="2026-12-30"?"מינכן":"קלן";
+const DOW2=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+let ovSel=null;
+function hbars(rows,tot){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="hb" role="img" aria-label="'+esc(r[0])+": "+fmt(r[1])+'"><span>'+esc(r[0])+'</span><div class="tr"><i style="width:'+(r[1]/mx*100)+'%"></i></div><em>'+fmt(r[1])+"<small>"+Math.round(r[1]/(tot||1)*100)+"%</small></em></div>").join("")}
+function renderOv(){if($("ovw").hidden)return;const L=exps.filter(x=>+x.amount>0),tot=L.reduce((a,x)=>a+(+x.amount),0),r=parseFloat(String(rateEl.value).replace(",","."))||FX.rate||0;
+ if(!L.length){$("ovBody").innerHTML='<p class="lead" style="margin-top:20px">עוד אין הוצאות. אחרי שתוסיפו כמה, יופיעו כאן הגרפים.</p>';return}
+ const byDay={},byCat={},byPlace={},byWho=[0,0],catDay={};
+ L.forEach(x=>{const a=+x.amount,d=x.date||todayStr;byDay[d]=(byDay[d]||0)+a;byCat[x.cat]=(byCat[x.cat]||0)+a;byPlace[placeOf(d)]=(byPlace[placeOf(d)]||0)+a;byWho[x.who===1?1:0]+=a;(catDay[d]=catDay[d]||{})[x.cat]=(catDay[d][x.cat]||0)+a});
+ const elapsed=Math.max(1,TRIPD.filter(d=>d<=todayStr).length),inT=todayStr>="2026-12-24",avg=tot/(inT?elapsed:Math.max(1,Object.keys(byDay).length)),proj=avg*12,big=L.slice().sort((a,b)=>b.amount-a.amount)[0];
+ const ils=v=>r>0?"כ-₪"+Math.round(v*r).toLocaleString("he-IL"):"";
+ let h='<div class="kpis"><div class="kpi"><small>סה"כ עד עכשיו</small><b>'+fmt(tot)+"</b><small>"+ils(tot)+'</small></div><div class="kpi"><small>ממוצע ליום טיול</small><b>'+fmt(Math.round(avg))+"</b><small>"+(inT?(elapsed===1?"יום ראשון לטיול":"על פני "+elapsed+" ימים"):"לפי ימים עם הוצאות")+'</small></div><div class="kpi"><small>צפי לכל הטיול</small>'+(elapsed>=2||!inT?'<b>'+fmt(Math.round(proj/10)*10)+'</b><small>אם הקצב יישאר כזה, ל-12 ימים</small>':'<b>—</b><small>יופיע מהיום השני, כשיש מספיק נתונים</small>')+'</div><div class="kpi"><small>ההוצאה הגדולה</small><b>'+fmt(+big.amount)+"</b><small>"+esc(big.note||big.cat)+"</small></div></div>";
+ const mxD=Math.max(1,...TRIPD.map(d=>byDay[d]||0)),extra=Object.keys(byDay).filter(d=>!TRIPD.includes(d)).reduce((a,d)=>a+byDay[d],0);
+ h+='<section class="ovsec"><h3>לפי יום</h3><p class="sub">נגיעה בעמודה מציגה את פירוט היום.</p><div class="cols" id="ovCols">'+TRIPD.map(d=>{const v=byDay[d]||0;return '<button type="button" class="col'+(v?"":" zero")+(d>todayStr?" fut":"")+(d===ovSel?" sel":"")+'" data-d="'+d+'" aria-label="'+(+d.slice(8))+"."+(+d.slice(5,7))+": "+fmt(v)+'"><i style="height:'+(v/mxD*100)+'%"></i></button>'}).join("")+'</div><div class="collab">'+TRIPD.map(d=>{const p=d.split("-"),w=new Date(+p[0],+p[1]-1,+p[2]).getDay();return '<span class="'+(d===todayStr?"td":"")+'">'+(+p[2])+"<br>"+DOW2[w]+"</span>"}).join("")+'</div><div class="ovdet" id="ovDet"></div>'+(extra?'<p class="sub" style="margin-top:6px">ועוד '+fmt(extra)+" בתאריכים מחוץ לטיול (למשל תשלומים מראש).</p>":"")+"</section>";
+ h+='<section class="ovsec"><h3>לפי קטגוריה</h3>'+hbars(Object.entries(byCat).sort((a,b)=>b[1]-a[1]),tot)+"</section>";
+ h+='<section class="ovsec"><h3>לפי מקום</h3><p class="sub">לפי תאריך ההוצאה: מינכן 24 ו-30.12, שפאו 25–29.12, קלן מ-31.12.</p>'+hbars(["מינכן","שפאו","קלן"].filter(p=>byPlace[p]).map(p=>[p,byPlace[p]]),tot)+"</section>";
+ h+='<section class="ovsec"><h3>מי שילם</h3>'+hbars([[names[0],byWho[0]],[names[1],byWho[1]]],tot)+"</section>";
+ h+='<section class="ovsec"><h3>5 ההוצאות הגדולות</h3><ul class="top5">'+L.slice().sort((a,b)=>b.amount-a.amount).slice(0,5).map(x=>{const p=(x.date||"").split("-");return "<li><div><b>"+esc(x.note||x.cat)+"</b><small>"+esc(x.cat)+" · "+(p[2]?(+p[2])+"."+(+p[1]):"")+" · "+esc(names[x.who===1?1:0])+'</small></div><b>'+fmt(+x.amount)+"</b></li>"}).join("")+"</ul></section>";
+ $("ovBody").innerHTML=h;
+ const det=d=>{const v=byDay[d]||0,p=d.split("-"),w=new Date(+p[0],+p[1]-1,+p[2]).getDay(),c=catDay[d]||{};$("ovDet").innerHTML="<b>יום "+DOW2[w]+" "+(+p[2])+"."+(+p[1])+" · "+placeOf(d)+": "+fmt(v)+"</b>"+(v?"<br>"+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>esc(e[0])+" "+fmt(e[1])).join(" · "):'<br><span class="mute">אין הוצאות ביום הזה.</span>')};
+ det(ovSel||(TRIPD.includes(todayStr)?todayStr:TRIPD[0]));
+ $("ovCols").addEventListener("click",e=>{const b=e.target.closest(".col");if(!b)return;ovSel=b.dataset.d;$("ovCols").querySelectorAll(".col").forEach(x=>x.classList.toggle("sel",x===b));det(ovSel)})}
+$("ovOpen").addEventListener("click",()=>{$("ovw").hidden=false;document.body.style.overflow="hidden";renderOv();$("ovClose").focus()});
+const ovClose=()=>{$("ovw").hidden=true;document.body.style.overflow="";$("ovOpen").focus()};
+$("ovClose").addEventListener("click",ovClose);addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ovw").hidden)ovClose()});
+const _rm=renderMoney;renderMoney=function(){_rm();renderOv()};
 
 }
 </script>
