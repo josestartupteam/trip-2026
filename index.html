@@ -223,7 +223,7 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
   <div class="tgrid">
    <div class="panel"><h3>התוכנית למחר</h3><ol class="tl" id="tmList" style="margin:0"></ol><p class="mute" id="tmTip" style="font-size:14px;margin:8px 0 0"></p></div>
    <div class="panel"><h3 id="tmWH">התחזית למחר</h3><div id="tmW"><p class="mute" style="margin:0">טוען…</p></div></div>
-   <div class="panel" id="tmSkiP"><h3>המסלול של מחר</h3><div id="tmSki"></div></div>
+   <div class="panel" id="tmSkiP"><h3>המסלול של מחר</h3><div id="tmSki"></div><div class="smap" id="tmMap" dir="ltr"></div><div class="leg" id="tmLeg"></div></div>
    <div class="panel"><h3>תחבורה מחר</h3><div id="tmGo"></div></div>
    <div class="panel"><h3>להכין מהערב</h3><ul class="links" id="tmPrep" style="margin:0"></ul></div>
   </div>
@@ -237,7 +237,7 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
   <div class="tgrid">
    <div class="panel"><h3 id="tdListH">מה עכשיו</h3><ol class="tl" id="tdList" style="margin:0"></ol><p class="mute" id="tdTip" style="font-size:14px;margin:8px 0 0"></p></div>
    <div class="panel"><h3 id="tdWH">מזג האוויר</h3><div id="tdW"><p class="mute" style="margin:0">טוען…</p></div></div>
-   <div class="panel" id="tdSkiP"><h3 id="tdSkiH">המסלול של היום</h3><div id="tdSki"></div></div>
+   <div class="panel" id="tdSkiP"><h3 id="tdSkiH">המסלול של היום</h3><div id="tdSki"></div><div class="smap" id="tdMap" dir="ltr"></div><div class="leg" id="tdLeg"></div></div>
    <div class="panel"><h3>תחבורה</h3><div id="tdGo"></div></div>
    <div hidden><div id="tdTasks"></div></div>
   </div>
@@ -336,6 +336,10 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
 .wp{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d01f2a;color:#fff;font:700 13px Heebo,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .wp.h{background:#17191d;border-radius:6px}
 .leaflet-container{font:14px Heebo,sans-serif}
+.smap{height:260px;border-radius:12px;margin-top:10px;overflow:hidden;z-index:0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0 0;line-height:1.5}
+.leg i{display:inline-block;width:18px;height:6px;border-radius:3px;vertical-align:middle;margin-inline-end:5px}
+.leg i.lk{height:0;border-top:3px dotted #222;border-radius:0}
 .rt{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .rt button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .rtxt{margin:6px 0 0}
@@ -361,8 +365,9 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
    <div class="rt" id="rt"></div>
    <div class="gmap" id="gmap" dir="ltr"></div>
    <div class="gbar"><button class="btn pri" type="button" id="locBtn">המיקום שלי</button><span id="locMsg" class="mute" style="font-size:14px"></span></div>
+   <div class="leg" id="rtLeg"></div>
    <p class="rtxt" id="rtxt"></p>
-   <p class="mute" style="font-size:13px;margin:4px 0 0">הקו המקווקו מחבר את נקודות הציון של היום, הוא לא מסלול גלישה מדויק. המסלולים (כחול, אדום, שחור) והמעליות מגיעים מ-OpenSnowMap ו-OpenStreetMap. למצב פתוח/סגור עדכני, עברו למפה הרשמית.</p>
+   <p class="mute" style="font-size:13px;margin:4px 0 0">המסלולים המודגשים הם המסלולים שאני ממליץ עליהם ליום הזה, בצבע הקושי שלהם, והקו השחור המנוקד הוא המעליות. הנתונים מ-OpenStreetMap, ונשמרים בטלפון גם בלי קליטה. למצב פתוח/סגור עדכני, עברו למפה הרשמית.</p>
   </div>
   <div id="offWrap" hidden>
    <iframe id="offMap" title="המפה הרשמית של SkiWelt" class="offmap" loading="lazy" allow="fullscreen"></iframe>
@@ -712,13 +717,13 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 /* ---------- data ---------- */
 const DAYS=[
  {d:"2026-12-24",w:"ה׳",t:"נחיתה במינכן",s:"ערב חג המולד · ⟦H1⟧",i:[["20:00","נחיתה, LY351","בחודש האחרון הטיסה הזאת איחרה בממוצע 37 דקות"],["20:45","רכבת S8 לתחנת München Ost","כ-40 דקות, בלי החלפות"],["21:40","הליכה למלון","7–10 דקות מהתחנה"]],tip:"רוב המסעדות סגורות בערב חג המולד. תאכלו בטיסה או בשדה."},
- {d:"2026-12-25",w:"ו׳",t:"נסיעה לשפאו",s:"חג המולד · ⟦H2⟧",i:[["~10:30","צ'ק-אאוט והליכה ל-München Ost","במלון אין ארוחת בוקר"],["~10:50","RB 54 מ-München Ost לקופשטיין","בת הזוג נוסעת עם הדויטשלנד-טיקט; אתה צריך כרטיס"],["12:05","אוטובוס 866 מקופשטיין","יוצא 5 דקות אחרי שהרכבת מגיעה, מתחנת האוטובוסים שליד הרכבת. אם החמצתם, הבא ב-13:35"],["12:39","Scheffau Bergbahnen, מול המלון",""],["14:00","Sporthaus Edinger","איסוף הציוד, וקניית סקי-פס לארבעה ימים אחרי שבודקים את התחזית"]],tip:"בחג יוצאים מעט אוטובוסים מקופשטיין: 07:30, 10:35, 12:05, 13:35 ו-15:05. הלוח המלא בלשונית האוטובוסים."},
- {d:"2026-12-26",w:"ש׳",t:"יום סקי 1",s:"SkiWelt · מתחממים",i:[["09:00","רכבל Brandstadlbahn","ממש מול המלון"],["12:30","ארוחת צהריים ב-Bergrestaurant Brandstadl","1,650 מטר, נוף לווילדר קייזר"],["16:00","משאירים את הציוד במחסן החנות",""]]},
- {d:"2026-12-27",w:"א׳",t:"יום סקי 2",s:"SkiWelt · לכיוון אלמאו",i:[["09:00","עולים לאזור Brandstadl",""],["12:30","ארוחת צהריים ב-Rübezahl-Alm, אלמאו","בקתה כפרית"],["15:30","חוזרים לשפאו לפני שהמעליות נסגרות",""]]},
+ {d:"2026-12-25",w:"ו׳",t:"נסיעה לשפאו",s:"חג המולד · ⟦H2⟧",i:[["~10:30","צ'ק-אאוט והליכה ל-München Ost","במלון אין ארוחת בוקר"],["~10:50","RB 54 מ-München Ost לקופשטיין","בת הזוג נוסעת עם הדויטשלנד-טיקט; אתה צריך כרטיס"],["12:05","אוטובוס 866 מקופשטיין","יוצא 5 דקות אחרי שהרכבת מגיעה, מתחנת האוטובוסים שליד הרכבת. אם החמצתם, הבא ב-13:35"],["12:39","Scheffau Bergbahnen, מול המלון",""],["14:00","השכרת הציוד וסקי-פס","סנובורד לג׳וז. הציוד נשמר בחדר הסקי של המלון"]],tip:"בחג יוצאים מעט אוטובוסים מקופשטיין: 07:30, 10:35, 12:05, 13:35 ו-15:05. הלוח המלא בלשונית האוטובוסים."},
+ {d:"2026-12-26",w:"ש׳",t:"יום סקי 1",s:"SkiWelt · מתחממים",i:[["08:45","לוקחים את הציוד מחדר הסקי במלון",""],["09:00","רכבל Brandstadlbahn","ממש מול המלון"],["12:30","ארוחת צהריים ב-Bergrestaurant Brandstadl","1,650 מטר, נוף לווילדר קייזר"],["16:00","הציוד חוזר לחדר הסקי במלון","נעליים על המייבש ללילה"]]},
+ {d:"2026-12-27",w:"א׳",t:"יום סקי 2",s:"SkiWelt · לכיוון אלמאו",i:[["09:00","עולים לאזור Brandstadl",""],["12:30","ארוחת צהריים ב-Rübezahl-Alm, אלמאו","בקתה כפרית"],["15:30","חוזרים לשפאו לפני שהמעליות נסגרות","הציוד לחדר הסקי במלון"]]},
  {d:"2026-12-28",w:"ב׳",t:"יום סקי 3",s:"SkiWelt · ערב בסול",i:[["09:00","יום סקי לכיוון סול","ארוחת צהריים ב-Alpengasthof Hochsöll"],["18:00","אוטובוס 865 לסול (Söll Dorf)","בחינם עם כרטיס האורח"],["20:04","האוטובוס האחרון חזרה מגיע לשפאו","אחרי זה רק מונית: Taxi Gatt, להזמין כבר בבוקר"]]},
- {d:"2026-12-29",w:"ג׳",t:"יום סקי 4",s:"SkiWelt · יום אחרון",i:[["09:00","יום הסקי האחרון","ארוחת צהריים ב-Au Alm"],["16:30","מחזירים את הציוד","ב-Sporthaus Edinger"]]},
+ {d:"2026-12-29",w:"ג׳",t:"יום סקי 4",s:"SkiWelt · יום אחרון",i:[["09:00","יום הסקי האחרון","ארוחת צהריים ב-Au Alm"],["16:30","מחזירים את הציוד המושכר","מחדר הסקי במלון לחנות ההשכרה, לפני שהיא נסגרת"]]},
  {d:"2026-12-30",w:"ד׳",t:"אגם ומינכן",s:"⟦H3⟧",i:[["08:50","קו 33 מתחנת Bergbahn לאגם הינטרשטיינר","בחינם עם כרטיס האורח"],["09:15","הליכה חורפית סביב האגם הקפוא","5.7 ק\"מ, כשעתיים"],["11:42","חוזרים לתחנת Bergbahn בקו 33",""],["12:20","צ'ק-אאוט ואוטובוס 866 לקופשטיין","מגיע ב-13:00; ארוחת צהריים בעיר העתיקה"],["14:02","RB 54 מקופשטיין","מגיע ל-München Hbf בסביבות 15:30"],["19:00","ארוחת ערב ב-Augustiner Stammhaus","Neuhauser Straße, לא רחוק מהמלון"]]},
- {d:"2026-12-31",w:"ה׳",t:"מינכן לקלן",s:"ערב השנה החדשה",i:[["12:00","ארוחת צהריים ב-Augustiner Klosterwirt","ליד ה-Frauenkirche"],["15:28","ICE 514 מ-München Hbf","כ-4.5 שעות"],["20:05","הגעה ל-Köln Hbf",""],["23:15","יוצאים ל-Severinsbrücke","פירוט בלשונית סילבסטר"]],tip:"מ-18:00 אסור להחזיק או להדליק זיקוקים באלטשטאדט, על גדות הריין ועל הגשרים."},
+ {d:"2026-12-31",w:"ה׳",t:"מינכן לקלן",s:"ערב השנה החדשה",i:[["12:00","ארוחת צהריים ב-Augustiner Klosterwirt","ליד ה-Frauenkirche"],["15:28","ICE 514 מ-München Hbf","כ-4.5 שעות"],["20:05","הגעה ל-Köln Hbf",""],["23:15","יוצאים ל-Severinsbrücke לזיקוקים","נוף לריין. מגיעים מתחנת Severinstraße"]],tip:"מ-18:00 אסור להחזיק או להדליק זיקוקים באלטשטאדט, על גדות הריין ועל הגשרים."},
  {d:"2027-01-01",w:"ו׳",t:"ראש השנה",s:"קלן · יום מנוחה",i:[["11:00","בראנץ' באחד מבתי הקפה שפתוחים בחג","בדקו באינסטגרם של המקום לפני שיוצאים"]]},
  {d:"2027-01-02",w:"ש׳",t:"קלן",s:"הקתדרלה והאלטשטאדט",i:[["10:00","הקתדרלה והאלטשטאדט",""],["13:00","ארוחת צהריים ב-Früh am Dom",""],["19:30","ארוחת ערב בבלגישס פירטל",""]]},
  {d:"2027-01-03",w:"א׳",t:"קלן",s:"יום אחרון · לארוז",i:[["12:00","ארוחת צהריים ב-Päffgen, Friesenstraße",""],["21:00","אורזים ומכוונים שעון מעורר","הרכבת יוצאת ב-06:55"]]},
@@ -765,12 +770,7 @@ const FOOD=[
   ["Tigermilch","פרואני, Belgisches Viertel","חובה לאוהבי מטבח פרואני. כדאי להזמין.","ערב","https://koeln.mitvergnuegen.com/2026/restaurants-belgisches-viertel/"],
   ["Rievkoochebud","חטיף, Salzgasse","לביבות תפוחי אדמה קלניות באלטשטאדט.","בדרך","https://koeln.mitvergnuegen.com/2025/restaurants-altstadt"]]]
 ];
-const SPOTS=[
- ["Severinsbrücke","נוף לריין ולבנייני ה-Kranhäuser, ופחות צפוף מגשר הוהנצולרן. מגיעים מתחנות Severinstraße או Suevenstraße. בסביבות 22:00 נסגר לרכבים בכיוון העיר.",1],
- ["Hohenzollernbrücke","הנוף הכי מפורסם: הקתדרלה והאלטשטאדט. סמוך לתחנה המרכזית, וצפוף מאוד לקראת חצות.",0],
- ["Pollerwiesen","כרי דשא ליד גשר הסיבוב, מול ה-Kranhäuser. מבט רחב על העיר בגדה השמאלית, ושקט יותר.",0],
- ["Rheinpark","מדשאות דרומית לגשר Zoobrücke. מספר הנכנסים מוגבל וצריך להגיע עד 20:00, אז זה לא מסתדר לכם.",0]
-];
+
 
 /* ---------- hero ---------- */
 const dayIdx=DAYS.findIndex(x=>x.d===todayStr);
@@ -800,6 +800,7 @@ function route(){const h=location.hash.slice(1),add=h==="add",v=add?"money":VIEW
  VIEWS.forEach(n=>$("v-"+n).classList.toggle("on",n===v));
  document.querySelectorAll(".tabs a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  if(v==="ski")setTimeout(()=>window.__initMap&&window.__initMap(),0);
+ if(v==="today"||v==="tomorrow")setTimeout(()=>window.__miniMaps&&window.__miniMaps(),0);
  if(add)quickAdd()}
 function quickAdd(){const f=$("xform"),pn=f.closest(".panel");$("x-amt").focus({preventScroll:true});f.scrollIntoView({block:"center"});pn.classList.remove("xflash");void pn.offsetWidth;pn.classList.add("xflash")}
 $("fab").addEventListener("click",e=>{e.preventDefault();history.pushState(null,"","#add");route()});
@@ -839,26 +840,68 @@ function renderFood(){$("food").innerHTML=FOOD.map((sec,si)=>ffil!=="all"&&+ffil
 $("ffil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ffil=b.dataset.f;$("ffil").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderFood()});
 renderFood();
 
-/* ---------- nye ---------- */
 
 /* ---------- ski ---------- */
 /* ---------- ski maps ---------- */
 const PTS={hotel:[47.5200,12.2490,"תחנת העמק בשפאו, ליד המלון",1],brand:[47.4914,12.2474,"Brandstadl, 1,650 מ'"],hart:[47.4936,12.2731,"Hartkaiser, אלמאו"],hochsoll:[47.4803,12.1979,"Hochsöll"],soll:[47.4650,12.2033,"Hohe Salve, 1,829 מ'"],zins:[47.4766,12.2418,"Zinsberg"],brix:[47.4495,12.2433,"בריקסן, תחנת העמק"]};
 const RT=[
- ["26.12 · חימום",["hotel","brand","hotel"],"מתחממים על המסלולים הכחולים והאדומים סביב Brandstadl. השלג הכי טוב באזור הוא כאן, כי המסלולים הארוכים פונים צפונה. בסוף היום גולשים במסלול העמק עד הכפר."],
- ["27.12 · אלמאו",["hotel","brand","hart","hotel"],"מזרחה ל-Hartkaiser באלמאו. חוזרים למלון במסלול אדום ארוך שיורד ישר ל-Blaiken, לתחנת הרכבל של שפאו."],
- ["28.12 · סול",["hotel","brand","hochsoll","soll","hochsoll","brand","hotel"],"מערבה לכיוון סול והוהה זאלווה. ארוחת צהריים ב-Hochsöll. בערב חוזרים לסול לאפרה-סקי."],
- ["29.12 · בריקסן",["hotel","brand","zins","brix","zins","brand","hotel"],"דרומה דרך Zinsberg למסלולים הארוכים שפונים דרומה ויורדים לבריקסן, עם הרבה שמש. הדרך חזרה ארוכה, אז כדאי להתחיל לחזור מוקדם."]
+ ["26.12 · חימום",["hotel","brand","hotel"],"מתחממים סביב Brandstadl: 64 Osthang, 67 Eiberg, 70 Mulden ו-71 Aualm. השלג הכי טוב באזור הוא כאן, כי המסלולים פונים צפונה. בסוף היום יורדים ב-61 לכפר."],
+ ["27.12 · אלמאו",["hotel","brand","hart","hotel"],"מזרחה לאלמאו: מ-Brandstadl דרך 99 Tanzboden ל-Kaiserexpress (96) ול-Ellmis 6er (91), וארוחת צהריים ב-Rübezahlalm דרך 80e. חוזרים בחיבור 97-99 ל-Eiberg ומשם ב-61 למלון."],
+ ["28.12 · סול",["hotel","brand","hochsoll","soll","hochsoll","brand","hotel"],"מערבה לסול: 43a ל-Hochsöll, ארוחת צהריים שם, ואז הרכבל לפסגת Hohe Salve (1,829 מ') וירידה ב-40 Familienabfahrt. חוזרים ב-Keat (43) ו-Hexen6er (45) ל-Brandstadl ויורדים ב-61. 43a הוא שביל צר וארוך, אז נוסעים בו בזהירות."],
+ ["29.12 · בריקסן",["hotel","brand","zins","brix","zins","brand","hotel"],"דרומה דרך Zinsberg: 3 Zinsbergabfahrt, 6 Joch Abfahrt ו-1b לבריקסן. המסלולים פונים דרומה, עם הרבה שמש ושלג רך אחרי הצהריים. חוזרים ב-Zinsbergbahn ומשם ב-61 למלון, ומתחילים לחזור עד 14:30."]
 ];
+/* real pistes & lifts from OpenStreetMap (Overpass), cached */
+const RTP=[{p:["64","67","70","71","61"],l:["brandstadl","osthang","eiberg","mulden","aualm"],b:[47.49,12.22,47.535,12.30]},
+ {p:["99","99c","96","96a","91","80e","97-99","61"],l:["brandstadl","kaiserexpress","ellmi","hartkaiser"],b:[47.48,12.22,47.535,12.34]},
+ {p:["43a","43","45","40","61"],l:["brandstadl","keat","hexen6er","hohe salve"],b:[47.455,12.17,47.535,12.27]},
+ {p:["3","6","1b","61"],l:["brandstadl","zinsberg","joch"],b:[47.435,12.19,47.535,12.27]}];
+const PN={"60":"Brandstadl Talabfahrt","61":"Brandstadl Talabfahrt","64":"Osthang","67":"Eiberg","70":"Mulden","71":"Aualm","99":"Tanzboden","99c":"Ostlift–Tanzboden","96":"Kaiserexpress","96a":"Kaiserexpress","91":"Ellmis 6er","80e":"Schmiedalm–Rübezahlalm","97-99":"חיבור Eiberg–Ellmau","43a":"שביל Keat–Hochsöll","43":"Keatabfahrt","45":"Hexen6er","40":"Familienabfahrt","3":"Zinsbergabfahrt","6":"Joch Abfahrt","1b":"Brixen Abfahrt"};
+const DIFC={novice:"#1f6fd1",easy:"#1f6fd1",intermediate:"#d01f2a",advanced:"#111",expert:"#111",freeride:"#e08a00"};
+const ALLREF=new Set(RTP.flatMap(r=>r.p)),ALLLK=[...new Set(RTP.flatMap(r=>r.l))];
+let ovP=null;
+function getOV(){if(ovP)return ovP;
+ ovP=(async()=>{try{const c=JSON.parse(localStorage.getItem("ovp2")||"null");if(c&&Date.now()-c.t<6048e5&&c.f.length)return c.f}catch(e){}
+  const q='[out:json][timeout:30];(way["piste:type"="downhill"](47.43,12.16,47.54,12.35);way["aerialway"](47.43,12.16,47.54,12.35););out tags geom;';
+  for(const ep of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+   try{const r=await fetch(ep+"?data="+encodeURIComponent(q));if(!r.ok)continue;const j=await r.json();const f=[];
+    (j.elements||[]).forEach(e=>{const t=e.tags||{},g=(e.geometry||[]).map(x=>[Math.round(x.lat*1e5)/1e5,Math.round(x.lon*1e5)/1e5]);if(g.length<2)return;
+     if(t["piste:type"]==="downhill"){const ref=String(t["piste:ref"]||t.ref||"").trim().toLowerCase();if(ALLREF.has(ref))f.push({k:"p",r:ref,d:t["piste:difficulty"]||"",n:t["piste:name"]||t.name||"",g})}
+     else if(t.aerialway&&!/station|pylon|goods/.test(t.aerialway)){const n=String(t.name||"");if(ALLLK.some(k=>n.toLowerCase().includes(k)))f.push({k:"l",n,a:t.aerialway,g})}});
+    if(f.length){try{localStorage.setItem("ovp2",JSON.stringify({t:Date.now(),f}))}catch(e){}return f}}catch(e){}}
+  try{const c=JSON.parse(localStorage.getItem("ovp2")||"null");if(c)return c.f}catch(e){}
+  ovP=null;return null})();return ovP}
+function inB(g,b){const m=g[Math.floor(g.length/2)];return m[0]>=b[0]&&m[0]<=b[2]&&m[1]>=b[1]&&m[1]<=b[3]}
+function skiDraw(h,i,legId){const L=window.L;if(!L||!h.map)return;if(h.lay)h.lay.remove();const lay=h.lay=L.layerGroup().addTo(h.map);
+ const path=RT[i][1],ll=path.map(k=>[PTS[k][0],PTS[k][1]]);let bounds=L.latLngBounds(ll);
+ const mk=()=>{const seen=[];path.forEach(k=>{if(seen.includes(k))return;seen.push(k);const P=PTS[k],n=P[3]?"⌂":String(seen.length-1);
+  L.marker([P[0],P[1]],{icon:L.divIcon({className:"",html:'<div class="wp'+(P[3]?" h":"")+'">'+n+"</div>",iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(P[2],{direction:"top",offset:[0,-12]}).addTo(lay)})};
+ const fall=()=>{L.polyline(ll,{color:"#d01f2a",weight:4,opacity:.8,dashArray:"10 8"}).addTo(lay)};
+ const leg=t=>{const el=legId&&$(legId);if(el)el.innerHTML=t};
+ h.map.invalidateSize();
+ getOV().then(f=>{if(h.lay!==lay)return;const R=RTP[i];
+  const ps=(f||[]).filter(x=>x.k==="p"&&R.p.includes(x.r)&&inB(x.g,R.b)),ls=(f||[]).filter(x=>x.k==="l"&&R.l.some(k=>x.n.toLowerCase().includes(k))&&inB(x.g,R.b));
+  if(!ps.length){fall();mk();h.map.fitBounds(bounds.pad(.2),{maxZoom:14,animate:false});leg('<span class="mute">'+(f?"המסלולים לא נמצאו במפה, מוצג קו כללי בין נקודות הציון.":"אין חיבור לנתוני המסלולים כרגע, מוצג קו כללי. נסו שוב עם קליטה.")+"</span>");return}
+  ls.forEach(x=>{L.polyline(x.g,{color:"#222",weight:2.5,opacity:.9,dashArray:"1 6",lineCap:"round"}).bindTooltip(x.n||"מעלית",{sticky:true}).addTo(lay);L.polyline(x.g,{color:"#222",weight:1.5,opacity:.9}).addTo(lay);bounds.extend(L.latLngBounds(x.g))});
+  ps.forEach(x=>{L.polyline(x.g,{color:"#fff",weight:9,opacity:.95}).addTo(lay);L.polyline(x.g,{color:DIFC[x.d]||"#d01f2a",weight:5,opacity:1}).bindTooltip(x.r+" · "+(PN[x.r]||x.n),{sticky:true}).addTo(lay);bounds.extend(L.latLngBounds(x.g))});
+  mk();h.map.fitBounds(bounds.pad(.08),{maxZoom:15,animate:false});
+  const dn={novice:"כחול",easy:"כחול",intermediate:"אדום",advanced:"שחור",expert:"שחור",freeride:"סקירוט"};
+  leg(R.p.map(r=>{const x=ps.find(z=>z.r===r);return '<span><i style="background:'+(x?DIFC[x.d]||"#d01f2a":"#bbb")+'"></i><b>'+esc(r)+"</b> "+esc(PN[r]||"")+(x&&dn[x.d]?' <small class="mute">'+dn[x.d]+"</small>":x?"":' <small class="mute">לא במפה</small>')+"</span>"}).join("")+'<span><i class="lk"></i>מעליות</span>')})}
+const MM={};
+function miniMap(id,i,legId){const el=$(id);if(!el)return;if(i<0){el.hidden=true;if($(legId))$(legId).innerHTML="";return}el.hidden=false;
+ if(!window.L){let n=0;const t=setInterval(()=>{if(window.L||++n>40){clearInterval(t);if(window.L)miniMap(id,i,legId)}},250);return}
+ if(!el.offsetWidth)return;const L=window.L;let h=MM[id];
+ if(!h){h=MM[id]={map:L.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:false}),lay:null,i:-1};
+  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:"© OSM · OpenTopoMap"}).addTo(h.map);
+  L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png",{maxZoom:18,opacity:.45,attribution:"OpenSnowMap"}).addTo(h.map)}
+ h.map.invalidateSize();if(h.i!==i||!h.lay){h.i=i;skiDraw(h,i,legId)}}
+window.__miniMaps=()=>{const a=SKIDAYS.indexOf(todayStr),pre2=todayStr<"2026-12-26";miniMap("tdMap",a>=0?a:(pre2&&todayStr>="2026-12-25")?0:-1,"tdLeg");
+ miniMap("tmMap",SKIDAYS.indexOf(typeof tmStr!=="undefined"?tmStr:""),"tmLeg")};
+
 let rtSel=0,gmap=null,rtLayer=null,locWatch=null,locDot=null,locAcc=null,locFirst=true;
 const skiDay=["2026-12-26","2026-12-27","2026-12-28","2026-12-29"].indexOf(todayStr);if(skiDay>=0)rtSel=skiDay;
 $("rt").innerHTML=RT.map((r,i)=>'<button class="btn" type="button" data-r="'+i+'" aria-pressed="'+(i===rtSel?"true":"false")+'">'+esc(r[0])+"</button>").join("");
-function drawRoute2(){$("rtxt").textContent=RT[rtSel][2];if(!gmap)return;const L=window.L;if(rtLayer)rtLayer.remove();rtLayer=L.layerGroup().addTo(gmap);
- const path=RT[rtSel][1],ll=path.map(k=>[PTS[k][0],PTS[k][1]]);
- L.polyline(ll,{color:"#d01f2a",weight:5,opacity:.85,dashArray:"10 8"}).addTo(rtLayer);
- const seen=[];path.forEach(k=>{if(seen.includes(k))return;seen.push(k);const P=PTS[k],n=P[3]?"⌂":String(seen.length-1);
-  L.marker([P[0],P[1]],{icon:L.divIcon({className:"",html:'<div class="wp'+(P[3]?" h":"")+'">'+n+"</div>",iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(P[2],{direction:"top",offset:[0,-12]}).addTo(rtLayer)});
- gmap.invalidateSize();gmap.fitBounds(L.latLngBounds(ll).pad(.2),{maxZoom:14,animate:false})}
+const GH={map:null,lay:null};
+function drawRoute2(){$("rtxt").textContent=RT[rtSel][2];if(!gmap)return;GH.map=gmap;skiDraw(GH,rtSel,"rtLeg")}
 function initMap(){if(gmap||!window.L||$("geoWrap").hidden)return;const L=window.L;
  gmap=L.map("gmap",{zoomControl:true,attributionControl:true}).setView([47.485,12.24],12);
  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opentopomap.org">OpenTopoMap</a>'}).addTo(gmap);
@@ -917,7 +960,7 @@ const CATS=["אוכל","תחבורה","סקי","לינה","בילויים","קנ
 $("x-cat").innerHTML=CATS.map(c=>"<option>"+esc(c)+"</option>").join("");
 const inTrip=todayStr>="2026-12-24"&&todayStr<="2027-01-04";
 $("x-date").value=todayStr;
-let names=["ז'וזה","בת הזוג"],exps=[];
+let names=["ג׳וז","בת הזוג"],exps=[];
 function seg(){const w=$("x-who").querySelector("input:checked")?.value||"0";
  $("x-who").innerHTML=names.map((n,i)=>'<label><input type="radio" name="who" value="'+i+'"'+(String(i)===w?" checked":"")+"><span>"+esc(n)+"</span></label>").join("");
  $("n0").value=names[0];$("n1").value=names[1]}
@@ -954,7 +997,7 @@ onSnapshot(collection(db,"expenses"),{includeMetadataChanges:true},snap=>{
  if(!snap.metadata.fromCache){gotServer=true;clearTimeout(tmo)}
  setStatus(snap.metadata.hasPendingWrites?"נשמר בטלפון. יסונכרן כשתהיה קליטה.":gotServer?"מסונכרן בין הטלפונים שלכם ✓":"אין קליטה כרגע. מוצגות ההוצאות האחרונות שנשמרו.",gotServer&&!snap.metadata.hasPendingWrites);
  renderMoney()},err=>{setStatus("אין גישה לנתונים. נסו לצאת ולהיכנס שוב.")});
-onSnapshot(doc(db,"meta","settings"),s=>{if(s.exists()){const n=s.data().names;if(Array.isArray(n)&&n.length===2){names=n.map(String);seg();renderMoney()}}},()=>{});
+onSnapshot(doc(db,"meta","settings"),s=>{if(s.exists()){const n=s.data().names;if(Array.isArray(n)&&n.length===2){names=n.map(String);if(/^(ז'וזה|חוזה|ז׳וזה)$/.test(names[0])){names[0]="ג׳וז";setDoc(doc(db,"meta","settings"),{names}).catch(()=>{})}seg();renderMoney()}}},()=>{});
 $("xform").addEventListener("submit",e=>{e.preventDefault();
  const amt=parseFloat(String($("x-amt").value).replace(",","."));
  if(!(amt>0)){$("x-amt").focus();setStatus("הסכום חייב להיות גדול מאפס.");return}
@@ -965,7 +1008,7 @@ $("xform").addEventListener("submit",e=>{e.preventDefault();
 $("xlist").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;
  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="בטוח?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="מחיקה"}},3000);return}
  deleteDoc(doc(db,"expenses",b.dataset.id)).catch(()=>setStatus("המחיקה נכשלה."))});
-async function saveNames(){const n=[$("n0").value.trim()||"ז'וזה",$("n1").value.trim()||"בת הזוג"];if(n[0]===names[0]&&n[1]===names[1])return;names=n;seg();renderMoney();
+async function saveNames(){const n=[$("n0").value.trim()||"ג׳וז",$("n1").value.trim()||"בת הזוג"];if(n[0]===names[0]&&n[1]===names[1])return;names=n;seg();renderMoney();
  setDoc(doc(db,"meta","settings"),{names:n}).catch(()=>{})}
 $("n0").addEventListener("change",saveNames);$("n1").addEventListener("change",saveNames);
 
@@ -1078,7 +1121,7 @@ function insCall(){const t=$("in-tel").value.trim();$("in-call").innerHTML=t?'<a
 onSnapshot(doc(db,"meta","insurance"),s=>{if(!s.exists())return;const d=s.data();[["in-co","co"],["in-pol","pol"],["in-tel","tel"]].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=d[k]||""});insCall()},()=>{});
 
 /* ---------- today ---------- */
-const LIFTS=[["Brandstadl I","Brandstadl II","Osthang","Eiberg","Muldenbahn","Aualm"],["Brandstadl I","Brandstadl II","Kaiserexpress","Ellmi's 6er","Hartkaiserbahn"],["Brandstadl I","Brandstadl II","Hexen6er","Keat","Hexenwasser"],["Brandstadl I","Brandstadl II","Zinsbergbahn","Jochbahn","Hochbrixen","Kälbersalvenbahn"]];
+const LIFTS=[["Brandstadl I","Brandstadl II","Osthang","Eiberg","Muldenbahn","Aualm"],["Brandstadl I","Brandstadl II","Kaiserexpress","Ellmi's 6er","Hartkaiserbahn"],["Brandstadl I","Brandstadl II","Keat","Hexen6er","Hohe Salve"],["Brandstadl I","Brandstadl II","Zinsbergbahn","Jochbahn","Hochbrixen","Kälbersalvenbahn"]];
 const SKIDAYS=["2026-12-26","2026-12-27","2026-12-28","2026-12-29"];
 const fmtD=ds=>{const p=ds.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);return "יום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][d.getDay()]+", "+(+p[2])+" ב"+["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"][+p[1]-1]+" "+p[0]};
 const toMin=t=>{const m=String(t).match(/(\d{1,2}):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
@@ -1216,8 +1259,8 @@ function renderTomorrow(){const x=DAYS.find(d=>d.d===tmStr);$("tmDate").textCont
  if(!g)g='<p style="margin:0">בקלן: חשמליות ואוטובוסים של KVB. הדויטשלנד-טיקט תקף בכולם.</p>';$("tmGo").innerHTML=g;
  const P=[];if(TRAINS[tmStr]){P.push("לארוז את התיקים מהערב");P.push('כרטיסי הרכבת פתוחים בטלפון (תוכנית › הכרטיסים שלכם)');P.push("בבוקר: לבדוק עיכובים ב'רכבות בזמן אמת'")}
  if(tmStr==="2027-01-04")P.unshift("השכמה מוקדמת: הרכבת יוצאת ב-06:55. כדאי לכוון שעון לפחות לשעה לפני");
- if(si>=0){P.push("מעילים, כפפות, קסדות ומשקפי סקי במקום אחד");P.push("כרטיס הסקי בכיס של המעיל");P.push("טלפון ומטען נייד טעונים");P.push("קרם הגנה ושפתון")}
- if(tmStr==="2026-12-26")P.push("איסוף הציוד המושכר מ-Sporthaus Edinger בבוקר, לפני הרכבל");
+ if(si>=0){P.push("הציוד המושכר מחכה בחדר הסקי במלון. לוודא שהנעליים על המייבש");P.push("מעילים, כפפות, קסדות ומשקפי סקי במקום אחד");P.push("כרטיס הסקי בכיס של המעיל");P.push("טלפון ומטען נייד טעונים");P.push("קרם הגנה ושפתון")}
+ if(tmStr==="2026-12-26")
  if(!P.length)P.push("יום רגוע. אין מה להכין מיוחד.");$("tmPrep").innerHTML=P.map(t=>"<li>"+esc(t)+"</li>").join("")}
 async function renderTomorrowW(){const k=locKey(tmStr),ski=SKIDAYS.includes(tmStr);$("tmWH").textContent="התחזית למחר · "+LNAME[k];
  const get=async key=>{const L=WLOC[key];const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=2");if(!r.ok)throw 0;return r.json()};
@@ -1227,7 +1270,7 @@ async function renderTomorrowW(){const k=locKey(tmStr),ski=SKIDAYS.includes(tmSt
   if(b){const m=b.daily,j=m.time.indexOf(tmStr);if(j>=0){const ms=+m.snowfall_sum[j]||0;h+='<div class="fd"><b><bdi>'+Math.round(m.temperature_2m_max[j])+"° / "+Math.round(m.temperature_2m_min[j])+'°</bdi></b><small>על ההר, '+esc(WMO[m.weather_code[j]]||"")+(ms>=.5?" · "+Math.round(ms)+' ס"מ שלג':"")+"</small></div>"}}
   $("tmW").innerHTML=h+'</div><p class="mute" style="font-size:13px;margin:8px 0 0">Open-Meteo · '+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</p>"}
  catch(e){$("tmW").innerHTML='<p class="mute" style="margin:0">התחזית לא נטענה. בדקו קליטה.</p>'}}
-renderTomorrow();renderTomorrowW();const _os=window.__onSnow;window.__onSnow=()=>{_os&&_os();renderTomorrow()};
+renderTomorrow();renderTomorrowW();window.__miniMaps();const _os=window.__onSnow;window.__onSnow=()=>{_os&&_os();renderTomorrow()};
 setInterval(()=>{if(!document.hidden)renderTomorrowW()},18e5);
 
 }
