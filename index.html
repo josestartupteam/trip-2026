@@ -155,8 +155,8 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
  <a href="#tomorrow" data-v="tomorrow">מחר</a>
  <a href="#money" data-v="money">הוצאות</a>
  <a href="#plan" data-v="plan">תוכנית</a>
- <a href="#ski" data-v="ski">סקי ותחזית</a>
- <a href="#bus" data-v="bus">אוטובוסים</a>
+ <a href="#ski" data-v="ski" id="tabSki">סקי ותחזית</a>
+ <a href="#bus" data-v="bus" id="tabBus">אוטובוסים</a>
  <a href="#food" data-v="food">מסעדות</a>
  <a href="#tasks" data-v="tasks">משימות וציוד<span id="tasksN" hidden></span></a>
  <a href="#sos" data-v="sos" class="sosT">חירום</a>
@@ -355,10 +355,16 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
 .mapv{overflow:auto;max-height:70vh;border-radius:10px;background:var(--bg);touch-action:pan-x pan-y pinch-zoom}
 .mapv img{display:block;max-width:none}
 .links li{padding:8px 0;border-top:1px solid var(--line)}
+.skiOld{margin-top:26px}
+.skiOld>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.nextbar .sc{white-space:normal}
+.nextbar .sc b{font-size:18px}
+.sosb[hidden],.kv li[hidden]{display:none}
 </style>
 <section class="view band" id="v-ski">
  <div class="wrap">
-  <h2 class="vh">סקי ותחזית</h2>
+  <h2 class="vh" id="skiH">סקי ותחזית</h2>
+  <div id="skiPart">
   <p class="lead">מסלול מומלץ לכל יום, מהמלון ובחזרה, לגולשים בינוניים. במפה רואים את כל המסלולים והמעליות, ואת המיקום שלכם בזמן אמת.</p>
   <div class="seg" id="mapTab" style="margin-bottom:10px;max-width:560px"><label><input type="radio" name="mt" value="geo" checked><span>מפה עם מיקום חי</span></label><label><input type="radio" name="mt" value="off"><span>המפה הרשמית של SkiWelt</span></label></div>
   <div id="geoWrap">
@@ -373,13 +379,14 @@ body.locked>header,body.locked>nav,body.locked>main,body.locked>footer{display:n
    <iframe id="offMap" title="המפה הרשמית של SkiWelt" class="offmap" loading="lazy" allow="fullscreen"></iframe>
    <p style="margin:8px 0 0"><a href="https://skimap.skiwelt.at/" target="_blank" rel="noopener">פתיחה במסך מלא</a> · <span class="mute" style="font-size:14px">מקור: SkiWelt, עם מצב מעליות ומסלולים מתעדכן</span></p>
   </div>
-  <div class="two" style="margin-top:26px">
+  </div>
+  <div class="two" style="margin-top:26px" id="skiTwo">
    <div class="panel">
     <h3>תחזית ל-16 יום</h3>
     <div class="seg" id="wLoc" style="margin-bottom:8px"><label><input type="radio" name="wl" value="vil" checked><span>שפאו, הכפר</span></label><label><input type="radio" name="wl" value="mtn"><span>על ההר, 1,650 מ'</span></label><label><input type="radio" name="wl" value="muc"><span>מינכן</span></label><label><input type="radio" name="wl" value="cgn"><span>קלן</span></label></div>
     <div id="wLive"><p class="mute" style="margin:0">טוען תחזית…</p></div>
    </div>
-   <div class="panel">
+   <div class="panel" id="skiTips">
     <h3>טיפים לניווט על ההר</h3>
     <button class="btn pri" type="button" id="tilesBtn">שמירת מפת SkiWelt לשימוש בלי קליטה</button>
     <p class="mute" id="tilesSt" style="font-size:14px;margin:6px 0 10px">שומר בטלפון כ-300 אריחי מפה, כמה MB. כדאי לעשות פעם אחת ב-Wi-Fi במלון.</p>
@@ -618,22 +625,23 @@ td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-heigh
   <p class="lead">לוחצים על מספר כדי להתקשר. 112 עובד מכל טלפון, גם בלי סים ובלי קליטה של הרשת שלכם.</p>
   <div class="sosg">
    <a class="sosb big" href="tel:112"><b>112</b><small>חירום כללי, באוסטריה ובגרמניה</small></a>
-   <a class="sosb big" href="tel:140"><b>140</b><small>חילוץ בהרים (Bergrettung), אוסטריה</small></a>
-   <a class="sosb" href="tel:144"><b>144</b><small>אמבולנס, אוסטריה</small></a>
-   <a class="sosb" href="tel:133"><b>133</b><small>משטרה, אוסטריה</small></a>
+   <a class="sosb big at" href="tel:140"><b>140</b><small>חילוץ בהרים (Bergrettung), אוסטריה</small></a>
+   <a class="sosb at" href="tel:144"><b>144</b><small>אמבולנס, אוסטריה</small></a>
+   <a class="sosb at" href="tel:133"><b>133</b><small>משטרה, אוסטריה</small></a>
    <a class="sosb" href="tel:110"><b>110</b><small>משטרה, גרמניה</small></a>
-   <a class="sosb" href="tel:141"><b>141</b><small>רופא תורן, אוסטריה</small></a>
-   <a class="sosb" href="tel:1455"><b>1455</b><small>בית מרקחת תורן, אוסטריה</small></a>
+   <a class="sosb de" href="tel:116117"><b>116117</b><small>רופא תורן, גרמניה (לא חירום)</small></a>
+   <a class="sosb at" href="tel:141"><b>141</b><small>רופא תורן, אוסטריה</small></a>
+   <a class="sosb at" href="tel:1455"><b>1455</b><small>בית מרקחת תורן, אוסטריה</small></a>
   </div>
   <div class="two" style="margin-top:22px">
    <div>
     <div class="panel">
      <h3>המיקום שלי</h3>
-     <p style="margin:0 0 8px">בשיחה עם 140 או 112 שואלים איפה אתם. לוחצים, ומקריאים או שולחים את הקואורדינטות.</p>
+     <p style="margin:0 0 8px" id="locHint">בשיחה עם 140 או 112 שואלים איפה אתם. לוחצים, ומקריאים או שולחים את הקואורדינטות.</p>
      <button class="btn pri" type="button" id="myLoc">הצגת המיקום שלי</button>
      <div id="myLocOut" style="margin-top:10px"></div>
     </div>
-    <div class="panel" style="margin-top:14px">
+    <div class="panel at" style="margin-top:14px">
      <h3>בית חולים ורופאים</h3>
      <ul class="kv">
       <li><div><b>Bezirkskrankenhaus St. Johann</b><br><span class="mute" style="font-size:14px">בית החולים האזורי, כולל כירורגיית טראומה. פתוח 24/7. Bahnhofstraße 14, St. Johann in Tirol</span></div><a class="btn" href="tel:+4353526060">התקשרות</a></li>
@@ -647,7 +655,7 @@ td.t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;line-heigh
      <h3>נציגויות ישראל</h3>
      <ul class="kv">
       <li><div><b>חמ"ל משרד החוץ, 24/7</b><br><span class="mute" style="font-size:14px">כשאי אפשר להשיג את השגרירות</span></div><a class="btn" href="tel:+97225303155" dir="ltr">+972-2-530-3155</a></li>
-      <li><div><b>שגרירות ישראל בווינה</b><br><span class="mute" style="font-size:14px">אוסטריה (25–30.12)</span></div><a class="btn" href="tel:+43147646" dir="ltr">+43 1 476 46-0</a></li>
+      <li class="at"><div><b>שגרירות ישראל בווינה</b><br><span class="mute" style="font-size:14px">אוסטריה (25–30.12)</span></div><a class="btn" href="tel:+43147646" dir="ltr">+43 1 476 46-0</a></li>
       <li><div><b>קונסוליה במינכן, טלפון חירום</b><br><span class="mute" style="font-size:14px">בוואריה (24 ו-30–31.12)</span></div><a class="btn" href="tel:+4915146732649" dir="ltr">+49 151 467 32 649</a></li>
       <li><div><b>שגרירות ישראל בברלין, חירום 24/7</b><br><span class="mute" style="font-size:14px">קלן ופרנקפורט (31.12–4.1)</span></div><a class="btn" href="tel:+493089045203" dir="ltr">+49 30 8904 5203</a></li>
      </ul>
@@ -712,6 +720,8 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const now=new Date();
 const todayStr=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const SKI_OVER=todayStr>"2026-12-29";
+const inAT=()=>todayStr>="2026-12-25"&&(todayStr<"2026-12-30"||(todayStr==="2026-12-30"&&new Date().getHours()<11));
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
 /* ---------- data ---------- */
@@ -724,7 +734,7 @@ const DAYS=[
  {d:"2026-12-29",w:"ג׳",t:"יום סקי 4",s:"SkiWelt · יום אחרון",i:[["09:00","יום הסקי האחרון","ארוחת צהריים ב-Au Alm"],["16:30","מחזירים את הציוד ל-Sport Gatt","Am Trattenbach 8 · פתוח היום עד 18:00 · ‎+43 650 4483772"]]},
  {d:"2026-12-30",w:"ד׳",t:"נסיעה למינכן",s:"⟦H4⟧",i:[["09:20","צ'ק-אאוט ואוטובוס 866 לקופשטיין","רציף C, מול המלון. בחינם עם כרטיס האורח. מגיע ב-10:00"],["10:00","שעה בקופשטיין","RB 54 של 10:02 יוצא 2 דקות אחרי האוטובוס, אז לא בונים עליו. קפה ליד התחנה"],["11:02","RB 54 מקופשטיין, רציף 11","הדויטשלנד-טיקט של בת הזוג תקף מקופשטיין. אתה צריך כרטיס, למשל Bayern-Ticket"],["12:12","יורדים ב-München Ost","לא ממשיכים ל-Hbf"],["12:20","U5 מ-Ostbahnhof ל-Lehel, 2 תחנות","4 דקות הליכה למלון. צ'ק-אין מ-15:00, המלון שומר מזוודות"],["12:45","הליכה לעיר העתיקה","כ-20 דקות ברגל דרך Maximilianstraße, בלי מזוודות"],["13:15","ארוחת צהריים בוויקטואליינמרקט","דוכני אוכל חם ו-Winterzauber. השוק פתוח בימי חול עד 20:00"],["14:15","מריאנפלאץ, ואם יש כוח: המגדל של Alter Peter","כ-300 מדרגות לתצפית על העיר, €5 לאדם, פתוח עד 18:30. אחרי 4 ימי סקי זה לגמרי אופציונלי"],["15:00","חזרה דרך Odeonsplatz וה-Hofgarten","הגן חינם. הדרך הזאת עוברת ליד ה-Residenz"],["15:45","צ'ק-אין ומנוחה במלון","כ-15 דקות הליכה מה-Hofgarten"],["19:00","ארוחת ערב ב-Augustiner Stammhaus","Neuhauser Straße. יוצאים ב-18:30: U5 מ-Lehel לקרלספלאץ, 2 תחנות"]],tip:"אם יורד גשם או שאתם עייפים, במקום ההליכה של 14:15: ה-Residenz, ארמון המלכים של בוואריה. פתוחה 10:00–17:00 (כניסה אחרונה 16:00) וסגורה ב-31.12. כשעתיים, כרטיס משולב למוזיאון ולאוצר €15 לאדם. אם פספסתם את האוטובוס של 09:20: אוטובוס 10:20, ואז RB 54 ב-12:02, או Railjet ב-11:26 שמגיע ל-München Ost ב-12:16 (צריך כרטיס ÖBB לשניכם)."},
  {d:"2026-12-31",w:"ה׳",t:"מינכן לקלן",s:"ערב השנה החדשה",i:[["09:45","טיול בוקר: גל האייזבך והגן האנגלי","כ-10 דקות ברגל מהמלון, ליד Haus der Kunst. אין הבטחה שיהיו גולשים. חוזרים עד 10:45"],["11:00","צ'ק-אאוט, המזוודות נשארות במלון",""],["11:10","הליכה לעיר העתיקה","כ-20 דקות. Winterzauber בוויקטואליינמרקט פתוח היום מ-10:00"],["12:00","ארוחת צהריים ב-Augustiner Klosterwirt","ליד ה-Frauenkirche"],["13:30","חזרה ל-Lehel לאסוף את המזוודות","10 דקות הליכה ל-Odeonsplatz ומשם U4 או U5 תחנה אחת, או כ-20 דקות ברגל"],["14:15","U4 או U5 מ-Lehel ל-Hbf, 3 תחנות","מגיעים בערך ב-14:30. בתחנה המרכזית יש עבודות בנייה, אז המרווח שווה את זה. בת הזוג נוסעת עם הדויטשלנד-טיקט; אתה: אם על כרטיס ה-ICE לא כתוב +City, צריך כרטיס MVV"],["15:28","ICE 514 מ-München Hbf","כ-4.5 שעות"],["20:05","הגעה ל-Köln Hbf",""],["23:15","יוצאים ל-Severinsbrücke לזיקוקים","נוף לריין. מגיעים מתחנת Severinstraße"]],tip:"אם הבוקר גשום, במקום הגן האנגלי: Bayerisches Nationalmuseum ב-Prinzregentenstraße 3, כ-10 דקות מהמלון. פתוח מ-10:00, עם אוסף סצנות לידה עתיקות שמוצג בחורף, €7 לאדם. עושים צ'ק-אאוט ב-10:00 ומשאירים מזוודות. בקלן: מ-18:00 אסור להחזיק או להדליק זיקוקים באלטשטאדט, על גדות הריין ועל הגשרים."},
- {d:"2027-01-01",w:"ו׳",t:"ראש השנה",s:"קלן · יום מנוחה",i:[["11:00","בראנץ' באחד מבתי הקפה שפתוחים בחג","בדקו באינסטגרם של המקום לפני שיוצאים"]]},
+ {d:"2027-01-01",w:"ו׳",t:"ראש השנה",s:"קלן · יום מנוחה וקולנוע",i:[["11:00","בראנץ' באחד מבתי הקפה שפתוחים בחג","בדקו באינסטגרם של המקום לפני שיוצאים"],["16:45","Avengers: Doomsday בסינדום, באנגלית","הגרסה Atmos OV, בלי כתוביות. Im Mediapark 1, ליד תחנת Christophstr./Mediapark. הסרט 150 דקות, יוצאים בערך ב-19:35"]],tip:"כרטיסים לסינדום קונים באתר או באפליקציה שלהם. בוחרים את Avengers: Doomsday (Atmos OV), כי הגרסה בלי התוספת מדובבת לגרמנית."},
  {d:"2027-01-02",w:"ש׳",t:"קלן",s:"הקתדרלה והאלטשטאדט",i:[["10:00","הקתדרלה והאלטשטאדט",""],["13:00","ארוחת צהריים ב-Früh am Dom",""],["19:30","ארוחת ערב בבלגישס פירטל",""]]},
  {d:"2027-01-03",w:"א׳",t:"קלן",s:"יום אחרון · לארוז",i:[["12:00","ארוחת צהריים ב-Päffgen, Friesenstraße",""],["21:00","אורזים ומכוונים שעון מעורר","הרכבת יוצאת ב-06:55"]]},
  {d:"2027-01-04",w:"ב׳",t:"טיסה הביתה",s:"פרנקפורט · LY358",i:[["06:55","ICE מ-Köln Hbf","הכרטיס באפליקציית DB Navigator"],["07:49","Frankfurt Flughafen Fernbf","טרמינל 1"],["11:00","המראה, LY358",""]]}
@@ -833,9 +843,9 @@ $("nbDir").addEventListener("change",renderNB);$("nbDay").addEventListener("chan
 $("taxi").innerHTML=TAXI.map(t=>"<tr><td>"+esc(t[0])+'</td><td style="direction:ltr;text-align:right;white-space:nowrap">'+esc(t[1])+"</td></tr>").join("");
 
 /* ---------- food ---------- */
-let ffil="all";
+let ffil=todayStr==="2026-12-30"?"0":todayStr>="2027-01-01"&&todayStr<="2027-01-04"?"2":todayStr>="2026-12-25"&&todayStr<="2026-12-29"?"1":"all";
 const fNames=["הכול"].concat(FOOD.map(f=>f[0]));
-$("ffil").innerHTML=fNames.map((n,i)=>'<button class="btn" type="button" data-f="'+(i?i-1:"all")+'" aria-pressed="'+(i?"false":"true")+'">'+esc(n)+"</button>").join("");
+$("ffil").innerHTML=fNames.map((n,i)=>'<button class="btn" type="button" data-f="'+(i?i-1:"all")+'" aria-pressed="'+(String(i?i-1:"all")===ffil?"true":"false")+'">'+esc(n)+"</button>").join("");
 function renderFood(){$("food").innerHTML=FOOD.map((sec,si)=>ffil!=="all"&&+ffil!==si?"":'<div class="fsec"><h3>'+esc(sec[0])+'</h3><div class="fcards">'+sec[1].map(r=>'<div class="fc"><span class="ty">'+esc(r[1])+"</span><b>"+esc(r[0])+"</b><p>"+esc(r[2])+'</p><span class="pr">מתאים ל: '+esc(r[3])+'</span>'+(r[4]?'<a href="'+esc(r[4])+'" target="_blank" rel="noopener">מקור</a>':"")+'</div>').join("")+"</div></div>").join("")}
 $("ffil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ffil=b.dataset.f;$("ffil").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderFood()});
 renderFood();
@@ -902,7 +912,7 @@ const skiDay=["2026-12-26","2026-12-27","2026-12-28","2026-12-29"].indexOf(today
 $("rt").innerHTML=RT.map((r,i)=>'<button class="btn" type="button" data-r="'+i+'" aria-pressed="'+(i===rtSel?"true":"false")+'">'+esc(r[0])+"</button>").join("");
 const GH={map:null,lay:null};
 function drawRoute2(){$("rtxt").textContent=RT[rtSel][2];if(!gmap)return;GH.map=gmap;skiDraw(GH,rtSel,"rtLeg")}
-function initMap(){if(gmap||!window.L||$("geoWrap").hidden)return;const L=window.L;
+function initMap(){if(gmap||!window.L||$("geoWrap").hidden||(SKI_OVER&&!($("skiOld")&&$("skiOld").open)))return;const L=window.L;
  gmap=L.map("gmap",{zoomControl:true,attributionControl:true}).setView([47.485,12.24],12);
  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opentopomap.org">OpenTopoMap</a>'}).addTo(gmap);
  L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://www.opensnowmap.org">OpenSnowMap</a>'}).addTo(gmap);
@@ -940,19 +950,22 @@ async function loadW(){const k=$("wLoc").querySelector("input:checked").value,L=
  try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=16");
   if(!r.ok)throw 0;const j=await r.json();wCache[k]={t:Date.now(),j};if($("wLoc").querySelector("input:checked").value===k)renderW(j)}
  catch(e){wMsg("התחזית לא נטענה. בדקו קליטה ונסו שוב.")}}
+{const dk=SKI_OVER?(todayStr<="2026-12-31"?"muc":"cgn"):"vil",r=$("wLoc").querySelector('input[value="'+dk+'"]');if(r)r.checked=true}
 $("wLoc").addEventListener("change",loadW);loadW();setInterval(loadW,18e5);
 
 /* live trains (DBF / DB IRIS) */
 const TRS=[["mo","München Ost","M%C3%BCnchen%20Ost",/Kufstein|Innsbruck|Salzburg|Rosenheim/,"25.12: RB 54 לקופשטיין"],["kuf","Kufstein","Kufstein",/München|Muenchen|Rosenheim/,"30.12: RB 54 למינכן, 11:02"],["mh","München Hbf","M%C3%BCnchen%20Hbf",/Köln|Koeln/,"31.12: ICE 514 לקלן, 15:28"],["kh","Köln Hbf","K%C3%B6ln%20Hbf",/Frankfurt\(M\) Flughafen|Frankfurt\(Main\) Flughafen|Flughafen/,"4.1: ICE לשדה התעופה, 06:55"]];
-function trDefault(){const t=todayStr;return t==="2026-12-25"?"mo":t==="2026-12-30"?"kuf":t==="2026-12-31"?"mh":t>="2027-01-01"&&t<="2027-01-04"?"kh":"mh"}
+function trDefault(){const t=todayStr;return t==="2026-12-25"?"mo":t==="2026-12-30"&&new Date().getHours()<12?"kuf":t==="2026-12-31"?"mh":t>="2027-01-01"&&t<="2027-01-04"?"kh":"mh"}
 $("trSt").innerHTML=TRS.map(x=>'<label><input type="radio" name="trs" value="'+x[0]+'"'+(x[0]===trDefault()?" checked":"")+"><span>"+esc(x[1])+"</span></label>").join("");
+async function trHtml(S,max){
+ try{const r=await fetch("https://dbf.finalrewind.org/"+S[2]+".json?version=3");if(!r.ok)throw 0;const j=await r.json();
+  const list=(j.departures||[]).filter(d=>d.scheduledDeparture&&(S[3].test(d.destination||"")||(d.route||[]).some(x=>S[3].test(x.name||""))||(d.via||[]).some(x=>S[3].test(x)))).slice(0,max||6);
+  return '<p class="mute" style="font-size:13px;margin:0 0 4px">'+esc(S[1])+" · "+esc(S[4])+"</p>"+(list.length?list.map(d=>{const dl=+d.delayDeparture||0,c=+d.isCancelled;
+   return '<div style="display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)"><b style="font-family:\'Secular One\',sans-serif;font-size:20px;color:var(--red)">'+esc(d.scheduledDeparture)+"</b><span>"+esc(d.train||"")+" ל"+esc(d.destination||"")+(d.platform?' <span class="mute">· רציף '+esc(d.platform)+"</span>":"")+'</span><b style="white-space:nowrap;color:'+(c||dl>=5?"var(--red)":"var(--ok)")+'">'+(c?"בוטלה":dl>0?"+"+dl+" דק'":d.missingRealtime?"—":"בזמן")+"</b></div>"}).join(""):'<p style="margin:6px 0 0">אין כרגע יציאות רלוונטיות בשעות הקרובות.</p>')+'<p class="mute" style="font-size:13px;margin:6px 0 0">נתוני זמן אמת של DB, לשעות הקרובות בלבד. עודכן '+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+"</p>"}
+ catch(e){return '<p style="margin:0">הנתונים לא נטענו. בדקו קליטה, או פתחו את DB Navigator.</p>'}}
 async function loadTr(){const k=$("trSt").querySelector("input:checked").value,S=TRS.find(x=>x[0]===k);
  $("trOut").innerHTML='<p class="mute" style="margin:0">טוען…</p>';
- try{const r=await fetch("https://dbf.finalrewind.org/"+S[2]+".json?version=3");if(!r.ok)throw 0;const j=await r.json();
-  const list=(j.departures||[]).filter(d=>d.scheduledDeparture&&(S[3].test(d.destination||"")||(d.route||[]).some(x=>S[3].test(x.name||""))||(d.via||[]).some(x=>S[3].test(x)))).slice(0,6);
-  $("trOut").innerHTML='<p class="mute" style="font-size:13px;margin:0 0 4px">'+esc(S[4])+"</p>"+(list.length?list.map(d=>{const dl=+d.delayDeparture||0,c=+d.isCancelled;
-   return '<div style="display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)"><b style="font-family:\'Secular One\',sans-serif;font-size:20px;color:var(--red)">'+esc(d.scheduledDeparture)+"</b><span>"+esc(d.train||"")+" ל"+esc(d.destination||"")+(d.platform?' <span class="mute">· רציף '+esc(d.platform)+"</span>":"")+'</span><b style="white-space:nowrap;color:'+(c||dl>=5?"var(--red)":"var(--ok)")+'">'+(c?"בוטלה":dl>0?"+"+dl+" דק'":d.missingRealtime?"—":"בזמן")+"</b></div>"}).join(""):'<p style="margin:6px 0 0">אין כרגע יציאות רלוונטיות בשעות הקרובות.</p>')+'<p class="mute" style="font-size:13px;margin:6px 0 0">נתוני זמן אמת של DB, לשעות הקרובות בלבד. עודכן '+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+"</p>"}
- catch(e){$("trOut").innerHTML='<p style="margin:0">הנתונים לא נטענו. בדקו קליטה, או פתחו את DB Navigator.</p>'}}
+ const h=await trHtml(S,6);if($("trSt").querySelector("input:checked").value===k)$("trOut").innerHTML=h}
 $("trSt").addEventListener("change",loadTr);loadTr();setInterval(()=>{if(!document.hidden)loadTr()},12e4);
 
 /* ---------- money ---------- */
@@ -1029,7 +1042,7 @@ async function loadSnow(){let cached=null;try{cached=JSON.parse(localStorage.get
   try{localStorage.setItem("snow",JSON.stringify(o))}catch(e){}renderSnow(o,false);SNOW=o;window.__onSnow&&window.__onSnow()}
  catch(e){if(!cached)renderSnow(null)}}
 let SNOW=null;try{SNOW=JSON.parse(localStorage.getItem("snow")||"null")}catch(e){}
-loadSnow();setInterval(()=>{if(!document.hidden)loadSnow()},6e5);
+if(!SKI_OVER){loadSnow();setInterval(()=>{if(!document.hidden)loadSnow()},6e5)}
 
 /* ---------- tasks ---------- */
 let tasks=[],tasksServer=false;
@@ -1127,7 +1140,7 @@ const fmtD=ds=>{const p=ds.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);return "י
 const toMin=t=>{const m=String(t).match(/(\d{1,2}):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
 const tripDay=DAYS.findIndex(x=>x.d===todayStr),pre=todayStr<"2026-12-24",post=todayStr>"2027-01-04";
 const showDay=tripDay>=0?tripDay:pre?0:DAYS.length-1;
-function locKey(ds){if(ds<"2026-12-24")return"vil";if(ds==="2026-12-24")return"muc";if(ds<="2026-12-29")return"vil";if(ds==="2026-12-30")return"muc";return"cgn"}
+function locKey(ds){if(ds<"2026-12-24")return"vil";if(ds==="2026-12-24")return"muc";if(ds<="2026-12-29")return"vil";if(ds==="2026-12-30"||ds==="2026-12-31")return"muc";return"cgn"}
 const LNAME={vil:"שפאו",mtn:"על ההר, 1,650 מ'",muc:"מינכן",cgn:"קלן"};
 function renderTodayHead(){const x=DAYS[showDay];
  $("tdDate").textContent=fmtD(todayStr);
@@ -1138,17 +1151,18 @@ function renderTodayHead(){const x=DAYS[showDay];
  $("tdList").innerHTML=x.i.map(r=>{const m=toMin(r[0]);let c="";if(tripDay>=0&&m!=null){if(m<nm-20)c="past";else if(!nextSet){c="next";nextSet=true}}
   return '<li class="'+c+'"><time>'+esc(r[0])+"</time><div><b>"+esc(r[1])+"</b>"+(r[2]?"<span>"+esc(r[2])+"</span>":"")+"</div></li>"}).join("");
  $("tdTip").textContent=x.tip?T(x.tip):""}
-async function renderTodayW(){const k=locKey(todayStr),ski=k==="vil";$("tdWH").textContent="מזג האוויר · "+LNAME[k];
- const get=async key=>{const L=WLOC[key];const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,sunset&timezone=Europe%2FBerlin&forecast_days=1");if(!r.ok)throw 0;return r.json()};
- try{const [a,b]=await Promise.all([get(k),ski?get("mtn"):Promise.resolve(null)]);
+async function renderTodayW(){const k=locKey(todayStr),ski=SKIDAYS.includes(todayStr),k2=ski?"mtn":todayStr==="2026-12-31"?"cgn":null;$("tdWH").textContent="מזג האוויר · "+LNAME[k];
+ const get=async key=>{const L=WLOC[key];const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,sunset&timezone=Europe%2FBerlin&forecast_days=1");if(!r.ok)throw 0;return r.json()};
+ try{const [a,b]=await Promise.all([get(k),k2?get(k2):Promise.resolve(null)]);
   const c=a.current,d=a.daily,sn=+d.snowfall_sum[0]||0,ss=(d.sunset&&d.sunset[0]||"").slice(11,16);
   let h='<div class="wnow"><b><bdi>'+Math.round(c.temperature_2m)+'°</bdi></b><div><div style="font-weight:700">'+esc(WMO[c.weather_code]||"")+'</div><div class="mute" style="font-size:14px">מרגיש כמו '+Math.round(c.apparent_temperature)+"° · רוח "+Math.round(c.wind_speed_10m)+' קמ"ש</div></div></div>';
   h+='<div class="wsub"><div class="fd"><b><bdi>'+Math.round(d.temperature_2m_max[0])+"° / "+Math.round(d.temperature_2m_min[0])+'°</bdi></b><small>היום</small></div>'+(sn>=.5?'<div class="fd"><b>'+Math.round(sn)+' ס"מ</b><small>שלג טרי צפוי</small></div>':'<div class="fd"><b>'+(d.precipitation_probability_max[0]??0)+'%</b><small>סיכוי למשקעים</small></div>')+(ss?'<div class="fd"><b>'+ss+"</b><small>שקיעה</small></div>":"");
-  if(b){const cm=b.current;h+='<div class="fd"><b><bdi>'+Math.round(cm.temperature_2m)+'°</bdi></b><small>על ההר, '+esc(WMO[cm.weather_code]||"")+"</small></div>"}
+  if(b&&k2==="mtn"){const cm=b.current;h+='<div class="fd"><b><bdi>'+Math.round(cm.temperature_2m)+'°</bdi></b><small>על ההר, '+esc(WMO[cm.weather_code]||"")+"</small></div>"}
+  if(b&&k2==="cgn"){const bd=b.daily;h+='<div class="fd"><b><bdi>'+Math.round(bd.temperature_2m_max[0])+"° / "+Math.round(bd.temperature_2m_min[0])+'°</bdi></b><small>קלן הערב, '+esc(WMO[bd.weather_code[0]]||"")+((bd.precipitation_probability_max[0]??0)>=40?" · "+bd.precipitation_probability_max[0]+"% משקעים":"")+"</small></div>"}
   $("tdW").innerHTML=h+'</div><p class="mute" style="font-size:13px;margin:8px 0 0">Open-Meteo · '+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</p>"}
  catch(e){$("tdW").innerHTML='<p class="mute" style="margin:0">התחזית לא נטענה. בדקו קליטה.</p>'}}
 function renderTodaySki(){const i=SKIDAYS.indexOf(todayStr),idx=i>=0?i:pre?0:-1;
- if(idx<0&&!(todayStr>="2026-12-25"&&todayStr<="2026-12-30")){$("tdSkiP").hidden=true;return}
+ if(idx<0){$("tdSkiP").hidden=true;return}
  $("tdSkiP").hidden=false;const r=idx>=0?idx:0;
  $("tdSkiH").textContent=i>=0?"המסלול של היום":pre?"יום הסקי הראשון, 26.12":"המסלולים";
  const lf=(SNOW&&SNOW.lf)||{};const st=n=>{const k=Object.keys(lf).find(t=>t.includes(n));return k?lf[k]:null};
@@ -1157,17 +1171,34 @@ function renderTodaySki(){const i=SKIDAYS.indexOf(todayStr),idx=i>=0?i:pre?0:-1;
  $("tdSki").innerHTML="<p style=\"margin:0\"><b>"+esc(RT[r][0])+"</b>: "+esc(RT[r][2])+'</p><div class="lifts">'+chips+"</div>"+(Object.keys(lf).length?(closed.length?'<p style="margin:0;color:var(--red);font-weight:700">'+(closed.length===1?"מעלית אחת במסלול סגורה":closed.length+" מעליות במסלול סגורות")+" כרגע. כדאי לבדוק במפה הרשמית לפני שיוצאים.</p>":'<p style="margin:0;color:var(--ok);font-weight:700">כל המעליות במסלול פתוחות.</p>'):'<p class="mute" style="margin:0">מצב המעליות לא זמין כרגע.</p>')+
   '<p class="mute" style="font-size:14px;margin:8px 0 0">רכבל Brandstadl פועל מ-08:00 עד 16:00. אחרי 16:00 יורדים במסלול העמק לתחנת העמק. <a href="#ski">למפה עם המיקום שלכם</a></p>'}
 window.__onSnow=renderTodaySki;
-function renderTodayGo(){const ds=todayStr;let h="";
- const inSch=ds>="2026-12-25"&&ds<="2026-12-30";
- if(inSch||pre){const dt=dayType(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),toM=t=>+t.slice(0,2)*60+ +t.slice(3);
+const TDTR={k:"",html:"",t:0};
+async function tdTrain(k){const el=$("tdTr");if(!el)return;if(TDTR.k===k&&TDTR.html)el.innerHTML=TDTR.html;else el.innerHTML='<p class="mute" style="margin:0">טוען רכבות בזמן אמת…</p>';
+ if(TDTR.k===k&&Date.now()-TDTR.t<12e4)return;TDTR.k=k;TDTR.t=Date.now();const S=TRS.find(x=>x[0]===k);if(!S)return;
+ const html=await trHtml(S,4);TDTR.html=html;const e2=$("tdTr");if(e2&&TDTR.k===k)e2.innerHTML=html}
+function renderTodayGo(){const ds=todayStr;let h="";const n=new Date(),nm=n.getHours()*60+n.getMinutes(),toM=t=>+t.slice(0,2)*60+ +t.slice(3);
+ const inSch=ds>="2026-12-25"&&ds<="2026-12-29";
+ if(inSch||pre){const dt=dayType();
   const nx=w=>BUSES[dt].filter(b=>b.w===w&&toM(b.t)>=nm).slice(0,2);
   h+=(pre?'<p class="mute" style="margin:0 0 6px;font-size:14px">כך ייראה בשפאו. היום לפי לוח '+(dt==="HOL"?"חג":"חול")+":</p>":"")+'<p style="margin:0 0 4px"><b>האוטובוסים הבאים מ-Scheffau Bergbahnen</b></p>'+
    [["W","לסול"],["E","לאלמאו"]].map(([w,l])=>{const b=nx(w);return '<div style="display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)"><span style="min-width:4.5em">'+l+":</span>"+(b.length?b.map((x,j)=>'<b style="font-family:\'Secular One\',sans-serif;font-size:'+(j?18:24)+'px;color:var(--red)">'+x.t+"</b>").join(" "):'<span class="mute">אין יותר היום. מונית.</span>')+"</div>"}).join("")+
    '<div class="callrow">'+TAXI.slice(0,2).map(t=>'<a class="btn" href="tel:'+t[1].replace(/\s/g,"")+'">'+esc(t[0].split(",")[0])+"</a>").join("")+'<a class="btn" href="#bus">כל הלוח</a></div>'}
- const trainDays={"2026-12-24":"S8 משדה התעופה ל-München Ost, כל 20 דקות","2026-12-25":"RB 54 מ-München Ost לקופשטיין, כ-10:50","2026-12-30":"RB 54 מקופשטיין ב-11:02 ל-München Ost (12:12), ואז U5 ל-Lehel","2026-12-31":"ICE 514 מ-München Hbf, 15:28","2027-01-04":"ICE מ-Köln Hbf ב-06:55 לשדה התעופה"};
- if(trainDays[ds])h+='<p style="margin:12px 0 4px"><b>רכבת היום:</b> '+esc(trainDays[ds])+'</p><a class="btn pri" style="text-decoration:none;display:inline-flex;align-items:center" href="#plan">עיכובים בזמן אמת</a>';
- if(!h)h='<p style="margin:0">בקלן: חשמליות ואוטובוסים של KVB. הדויטשלנד-טיקט תקף בכולם.</p>';
- $("tdGo").innerHTML=h}
+ let tk="";
+ if(ds==="2026-12-30"){
+  if(nm<10*60+30){const ks=BUSES.WD.filter(b=>b.d==="K"&&toM(b.t)>=nm-2).slice(0,3);
+   h+='<p style="margin:0 0 4px"><b>אוטובוס 866 לקופשטיין, מתחנת Scheffau Bergbahnen</b></p><div style="display:flex;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)">'+(ks.length?ks.map((x,j)=>'<b style="font-family:\'Secular One\',sans-serif;font-size:'+(j?18:24)+'px;color:var(--red)">'+x.t+"</b>").join(" "):'<span class="mute">אין יותר אוטובוסים מתוכננים לבוקר.</span>')+'</div><p class="mute" style="font-size:14px;margin:4px 0 0">לפי התוכנית: 09:20, מגיע לקופשטיין ב-10:00. בחינם עם כרטיס האורח.</p><div class="callrow">'+TAXI.slice(0,1).map(t=>'<a class="btn" href="tel:'+t[1].replace(/\s/g,"")+'">'+esc(t[0].split(",")[0])+"</a>").join("")+"</div>"}
+  if(nm<12*60+15){h+='<p style="margin:12px 0 4px"><b>רכבת:</b> RB 54 מקופשטיין ב-11:02, רציף 11, ל-München Ost (12:12). משם U5 שתי תחנות ל-Lehel.</p>';tk="kuf"}
+  else h+='<p style="margin:0 0 6px"><b>במינכן היום:</b> U5 מ-Lehel. לארוחת הערב ב-19:00 יוצאים ב-18:30, שתי תחנות לקרלספלאץ.</p><p class="mute" style="font-size:14px;margin:0">ה-Bayern-Ticket תקף היום גם בנסיעות בעיר, והדויטשלנד-טיקט של בת הזוג תקף בכולן.</p>'}
+ else if(ds==="2026-12-31"){
+  if(nm<15*60+30)h+='<p style="margin:0 0 4px"><b>ל-Hbf:</b> U4 או U5 מ-Lehel, 3 תחנות. יוצאים ב-14:15.</p><p class="mute" style="font-size:14px;margin:0 0 8px">אם על כרטיס ה-ICE לא כתוב ‎+City, צריך כרטיס MVV לנסיעה הזאת.</p>';
+  h+='<p style="margin:0 0 4px"><b>רכבת:</b> ICE 514 מ-München Hbf ב-15:28, מגיע ל-Köln Hbf ב-20:05.</p>';
+  if(nm>=20*60)h+='<p class="mute" style="font-size:14px;margin:0">לזיקוקים: יוצאים ב-23:15 ל-Severinsbrücke, מתחנת Severinstraße.</p>';
+  if(nm<20*60)tk="mh"}
+ else if(ds==="2027-01-04"){h+='<p style="margin:0 0 4px"><b>רכבת:</b> ICE מ-Köln Hbf ב-06:55 לשדה התעופה פרנקפורט (07:49).</p>';tk="kh"}
+ else if(ds==="2026-12-24")h+='<p style="margin:12px 0 4px"><b>רכבת היום:</b> S8 משדה התעופה ל-München Ost, כל 20 דקות</p>';
+ else if(ds>="2027-01-01"&&ds<="2027-01-03"){h+='<p style="margin:0">בקלן: חשמליות ואוטובוסים של KVB. הדויטשלנד-טיקט תקף בכולם.</p>';if(ds==="2027-01-01")h+='<p class="mute" style="font-size:14px;margin:6px 0 0">לסינדום: תחנת Christophstr./Mediapark.</p>';if(ds==="2027-01-03")h+='<p class="mute" style="font-size:14px;margin:6px 0 0">מחר ב-06:55: ICE מ-Köln Hbf לשדה התעופה.</p>'}
+ if(tk)h+='<div id="tdTr" style="margin-top:8px"></div><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center;margin-top:8px" href="#plan">כל הרכבות והכרטיסים</a>';
+ if(!h)h='<p class="mute" style="margin:0">אין היום נסיעות מתוכננות.</p>';
+ $("tdGo").innerHTML=h;if(tk)tdTrain(tk)}
 function renderTodayTasks(){const urgent=(tasks||[]).filter(t=>!t.done&&t.due&&dayDiff(t.due)<=2).sort(sortOpen),openN=(tasks||[]).filter(t=>!t.done).length;
  const pd=pack.filter(x=>x.done).length;
  let h=urgent.length?'<ul class="tlist">'+urgent.map(t=>{const[d,c]=dueTxt(t.due);return '<li style="grid-template-columns:minmax(0,1fr)"><div><span class="tt">'+esc(t.t)+'</span><span class="du '+c+'">'+esc(d)+"</span></div></li>"}).join("")+"</ul>":'<p style="margin:0">'+(openN?"אין משימות דחופות ביומיים הקרובים.":"כל המשימות סגורות ✓")+"</p>";
@@ -1175,8 +1206,25 @@ function renderTodayTasks(){const urgent=(tasks||[]).filter(t=>!t.done&&t.due&&d
  $("tdTasks").innerHTML=h+'<a href="#tasks">'+(openN?"לכל "+openN+" המשימות":"למשימות ולציוד")+"</a>"}
 window.__renderTodayTasks=renderTodayTasks;
 const _rt=renderTasks;renderTasks=function(){_rt();renderTodayTasks()};
-renderTodayHead();renderTodayW();renderTodaySki();renderTodayGo();renderTodayTasks();
-setInterval(()=>{if(!document.hidden){renderTodayHead();renderTodayGo()}},6e4);setInterval(()=>{if(!document.hidden)renderTodayW()},18e5);
+function renderNext(){const el=$("snowbar");if(post){el.innerHTML='<span class="sm">הטיול הסתיים. ההוצאות נשארות בלשונית ההוצאות.</span>';return}
+ const n=new Date(),nm=n.getHours()*60+n.getMinutes(),t2=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),tm2=t2.getFullYear()+"-"+pad(t2.getMonth()+1)+"-"+pad(t2.getDate());
+ const it=[];for(const x of DAYS){if(x.d<todayStr)continue;for(const r of x.i){const m=toMin(r[0]);if(m==null||(x.d===todayStr&&m<nm-10))continue;it.push([x.d,r]);if(it.length>=2)break}if(it.length>=2)break}
+ el.classList.add("nextbar");
+ el.innerHTML=it.length?it.map(([d,r],k)=>'<span class="sc">'+(k?"":'<span style="opacity:.8">הבא:</span> ')+(d===todayStr?"":d===tm2?"מחר ":esc(+d.slice(8)+"."+(+d.slice(5,7)))+" ")+"<b><bdi>"+esc(r[0])+"</bdi></b>"+esc(r[1])+"</span>").join("")+'<span class="sm"><a href="#today">לתוכנית היום</a></span>':'<span class="sm">אין עוד פריטים בתוכנית.</span>'}
+renderTodayHead();renderTodayW();renderTodaySki();renderTodayGo();renderTodayTasks();if(SKI_OVER)renderNext();
+setInterval(()=>{if(!document.hidden){renderTodayHead();renderTodayGo();if(SKI_OVER)renderNext()}},6e4);setInterval(()=>{if(!document.hidden)renderTodayW()},18e5);
+
+/* ---------- after the ski days ---------- */
+if(SKI_OVER){
+ const tS=$("tabSki"),nav=tS.parentNode;tS.textContent="תחזית";nav.insertBefore(tS,$("tabBus").nextSibling);
+ if(todayStr>"2026-12-30")$("tabBus").style.display="none";
+ $("skiH").textContent="תחזית";$("skiTips").hidden=true;$("skiTwo").style.gridTemplateColumns="minmax(0,1fr)";$("skiTwo").style.marginTop="6px";
+ const det=document.createElement("details");det.className="skiOld";det.id="skiOld";det.innerHTML="<summary>מפות הסקי והמסלולים של 26–29.12</summary>";
+ $("skiTwo").after(det);det.appendChild($("skiPart"));
+ det.addEventListener("toggle",()=>{if(det.open){window.__initMap();setTimeout(()=>{if(gmap)gmap.invalidateSize();drawRoute2()},80)}})}
+function sosPhase(){const at=inAT();document.querySelectorAll("#v-sos .at").forEach(e=>e.hidden=!at);
+ $("locHint").textContent=at?"בשיחה עם 140 או 112 שואלים איפה אתם. לוחצים, ומקריאים או שולחים את הקואורדינטות.":"בשיחה עם 112 שואלים איפה אתם. לוחצים, ומקריאים או שולחים את הקואורדינטות."}
+sosPhase();setInterval(sosPhase,6e5);
 
 /* ---------- install hint + offline tiles ---------- */
 let deferredInstall=null;
@@ -1260,14 +1308,15 @@ function renderTomorrow(){const x=DAYS.find(d=>d.d===tmStr);$("tmDate").textCont
  const P=[];if(TRAINS[tmStr]){P.push("לארוז את התיקים מהערב");P.push('כרטיסי הרכבת פתוחים בטלפון (תוכנית › הכרטיסים שלכם)');P.push("בבוקר: לבדוק עיכובים ב'רכבות בזמן אמת'")}
  if(tmStr==="2027-01-04")P.unshift("השכמה מוקדמת: הרכבת יוצאת ב-06:55. כדאי לכוון שעון לפחות לשעה לפני");
  if(si>=0){P.push("הציוד המושכר מחכה בחדר הסקי במלון. לוודא שהנעליים על המייבש");P.push("מעילים, כפפות, קסדות ומשקפי סקי במקום אחד");P.push("כרטיס הסקי בכיס של המעיל");P.push("טלפון ומטען נייד טעונים");P.push("קרם הגנה ושפתון")}
- if(tmStr==="2026-12-26")
+ if(tmStr==="2026-12-31")P.push("לבדוק אם על כרטיס ה-ICE כתוב ‎+City. אם לא, צריך כרטיס MVV לנסיעה ל-Hbf");
+ if(tmStr==="2027-01-01")P.push("כרטיסים לסינדום ל-16:45, אם עוד לא קניתם: Avengers: Doomsday (Atmos OV)");
  if(!P.length)P.push("יום רגוע. אין מה להכין מיוחד.");$("tmPrep").innerHTML=P.map(t=>"<li>"+esc(t)+"</li>").join("")}
-async function renderTomorrowW(){const k=locKey(tmStr),ski=SKIDAYS.includes(tmStr);$("tmWH").textContent="התחזית למחר · "+LNAME[k];
+async function renderTomorrowW(){const k=locKey(tmStr),ski=SKIDAYS.includes(tmStr),k2=ski?"mtn":tmStr==="2026-12-31"?"cgn":null;$("tmWH").textContent="התחזית למחר · "+LNAME[k];
  const get=async key=>{const L=WLOC[key];const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+L[0]+"&longitude="+L[1]+L[2]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=2");if(!r.ok)throw 0;return r.json()};
- try{const [a,b]=await Promise.all([get(k),ski?get("mtn"):Promise.resolve(null)]);const d=a.daily,i=d.time.indexOf(tmStr);if(i<0)throw 0;
+ try{const [a,b]=await Promise.all([get(k),k2?get(k2):Promise.resolve(null)]);const d=a.daily,i=d.time.indexOf(tmStr);if(i<0)throw 0;
   const sn=+d.snowfall_sum[i]||0;
   let h='<div class="wnow"><b><bdi>'+Math.round(d.temperature_2m_max[i])+'°</bdi></b><div><div style="font-weight:700">'+esc(WMO[d.weather_code[i]]||"")+'</div><div class="mute" style="font-size:14px">מקסימום · מינימום '+Math.round(d.temperature_2m_min[i])+"° · רוח עד "+Math.round(d.wind_speed_10m_max[i])+' קמ"ש</div></div></div><div class="wsub">'+(sn>=.5?'<div class="fd"><b>'+Math.round(sn)+' ס"מ</b><small>שלג טרי צפוי</small></div>':'<div class="fd"><b>'+(d.precipitation_probability_max[i]??0)+'%</b><small>סיכוי למשקעים</small></div>')+'<div class="fd"><b>'+d.sunrise[i].slice(11,16)+'</b><small>זריחה</small></div><div class="fd"><b>'+d.sunset[i].slice(11,16)+"</b><small>שקיעה</small></div>";
-  if(b){const m=b.daily,j=m.time.indexOf(tmStr);if(j>=0){const ms=+m.snowfall_sum[j]||0;h+='<div class="fd"><b><bdi>'+Math.round(m.temperature_2m_max[j])+"° / "+Math.round(m.temperature_2m_min[j])+'°</bdi></b><small>על ההר, '+esc(WMO[m.weather_code[j]]||"")+(ms>=.5?" · "+Math.round(ms)+' ס"מ שלג':"")+"</small></div>"}}
+  if(b){const m=b.daily,j=m.time.indexOf(tmStr);if(j>=0){const ms=+m.snowfall_sum[j]||0;h+='<div class="fd"><b><bdi>'+Math.round(m.temperature_2m_max[j])+"° / "+Math.round(m.temperature_2m_min[j])+'°</bdi></b><small>'+(k2==="cgn"?"קלן, בערב":"על ההר")+', '+esc(WMO[m.weather_code[j]]||"")+(ms>=.5?" · "+Math.round(ms)+' ס"מ שלג':"")+"</small></div>"}}
   $("tmW").innerHTML=h+'</div><p class="mute" style="font-size:13px;margin:8px 0 0">Open-Meteo · '+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</p>"}
  catch(e){$("tmW").innerHTML='<p class="mute" style="margin:0">התחזית לא נטענה. בדקו קליטה.</p>'}}
 renderTomorrow();renderTomorrowW();window.__miniMaps();const _os=window.__onSnow;window.__onSnow=()=>{_os&&_os();renderTomorrow()};
